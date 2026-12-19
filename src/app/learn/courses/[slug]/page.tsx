@@ -1,0 +1,115 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { requireRole } from "@/lib/auth";
+import { LocalTime } from "@/components/LocalTime";
+import type { Course, Lesson, LiveSession } from "@/lib/types";
+
+export default async function LearnCoursePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const profile = await requireRole(["learner", "tutor", "admin"]);
+  const supabase = await createClient();
+
+  const { data: course } = await supabase.from("courses").select("*").eq("slug", slug).maybeSingle();
+  if (!course) notFound();
+  const c = course as Course;
+
+  const { data: enrollment } = await supabase
+    .from("enrollments")
+    .select("id, cohort_id")
+    .eq("user_id", profile.id)
+    .eq("course_id", c.id)
+    .in("status", ["active", "completed"])
+    .maybeSingle();
+
+  if (!enrollment) {
+    return (
+      <div className="card">
+        <h1 className="text-xl font-semibold text-stone-900">{c.title}</h1>
+        <p className="mt-2 text-sm text-stone-600">You are not enrolled in this course.</p>
+        <Link href={`/courses/${c.slug}`} className="btn-primary mt-4">View course details</Link>
+      </div>
+    );
+  }
+
+  const [{ data: lessons }, { data: progress }, sessionsRes] = await Promise.all([
+    supabase.from("lessons").select("id, position, title, kind, duration_min").eq("course_id", c.id).order("position"),
+    supabase.from("lesson_progress").select("lesson_id").eq("user_id", profile.id),
+    enrollment.cohort_id
+      ? supabase.from("live_sessions").select("*").eq("cohort_id", enrollment.cohort_id).order("starts_at")
+      : Promise.resolve({ data: [] as LiveSession[] }),
+  ]);
+
+  const items = (lessons ?? []) as Pick<Lesson, "id" | "position" | "title" | "kind" | "duration_min">[];
+  const done = new Set((progress ?? []).map((p: { lesson_id: string }) => p.lesson_id));
+  const completed = items.filter((l) => done.has(l.id)).length;
+  const pct = items.length ? Math.round((completed / items.length) * 100) : 0;
+  const sessions = (sessionsRes.data ?? []) as LiveSession[];
+  const nextLesson = items.find((l) => !done.has(l.id)) ?? items[0];
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <Link href="/learn" className="text-sm text-stone-600 hover:text-orange-700">← Dashboard</Link>
+        <h1 className="mt-2 text-3xl font-bold text-stone-900">{c.title}</h1>
+        <div className="mt-4 max-w-md" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Course progress">
+          <div className="h-2 overflow-hidden rounded-full bg-stone-200">
+            <div className="h-full rounded-full bg-orange-600" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="mt-1 text-sm text-stone-600">{completed} of {items.length} lessons complete</p>
+        </div>
+        {nextLesson && (
+          <Link href={`/learn/courses/${c.slug}/lessons/${nextLesson.id}`} className="btn-primary mt-4">
+            {completed === 0 ? "Start course" : completed === items.length ? "Review course" : "Continue learning"}
+          </Link>
+        )}
+      </div>
+
+      <section>
+        <h2 className="text-xl font-semibold text-stone-900">Lessons</h2>
+        <ol className="mt-3 divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
+          {items.map((l, i) => (
+            <li key={l.id}>
+              <Link href={`/learn/courses/${c.slug}/lessons/${l.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50">
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                    done.has(l.id) ? "bg-green-600 text-white" : "bg-stone-100 text-stone-700"
+                  }`}
+                  aria-label={done.has(l.id) ? "Completed" : "Not completed"}
+                >
+                  {done.has(l.id) ? "✓" : i + 1}
+                </span>
+                <span className="hindi flex-1 text-sm text-stone-900">{l.title}</span>
+                <span className="badge-muted capitalize">{l.kind}</span>
+                {l.duration_min && <span className="hidden text-xs text-stone-500 sm:inline">{l.duration_min} min</span>}
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {sessions.length > 0 && (
+        <section>
+          <h2 className="text-xl font-semibold text-stone-900">Live classes for your cohort</h2>
+          <ul className="mt-3 divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
+            {sessions.map((s) => (
+              <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                <div>
+                  <p className="text-sm font-medium text-stone-900">{s.title}</p>
+                  <p className="text-xs text-stone-600"><LocalTime iso={s.starts_at} /> · {s.duration_min} min</p>
+                  {s.notes && <p className="mt-1 text-xs text-stone-600">{s.notes}</p>}
+                </div>
+                <div className="flex gap-2">
+                  {s.recording_url && <a href={s.recording_url} target="_blank" rel="noopener noreferrer" className="btn-secondary px-3 py-1.5">Recording</a>}
+                  {!s.recording_url && s.meeting_url && new Date(s.starts_at).getTime() > Date.now() - 2 * 60 * 60 * 1000 && (
+                    <a href={s.meeting_url} target="_blank" rel="noopener noreferrer" className="btn-primary px-3 py-1.5">Join</a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

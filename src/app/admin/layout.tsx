@@ -1,0 +1,24 @@
+import { PortalShell } from "@/components/PortalShell";
+import { requireRole } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const profile = await requireRole(["admin"]);
+  return (
+    <PortalShell
+      profile={profile}
+      area="Admin dashboard"
+      nav={[
+        { href: "/admin", label: "Overview" },
+        { href: "/admin/users", label: "Users and roles" },
+        { href: "/admin/courses", label: "Courses" },
+        { href: "/admin/cohorts", label: "Cohorts" },
+        { href: "/admin/enrollments", label: "Enrollments" },
+        { href: "/admin/leads", label: "Leads" },
+      ]}
+    >
+      {children}
+    </PortalShell>
+  );
+}
