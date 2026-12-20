@@ -90,6 +90,12 @@ export async function sendSupportMessage(formData: FormData) {
       body,
     });
   }
+  if (profile.role !== "learner" && learnerId !== profile.id && str(formData, "resolve") === "1") {
+    const course = str(formData, "course_id");
+    const lessonKey = optional(formData, "lesson_id") ?? "00000000-0000-0000-0000-000000000000";
+    await supabase.from("thread_state").delete().eq("course_id", course).eq("lesson_key", lessonKey).eq("learner_id", learnerId);
+    await supabase.from("thread_state").insert({ course_id: course, lesson_key: lessonKey, learner_id: learnerId, resolved_by: profile.id });
+  }
   revalidatePath(back.split("?")[0]);
   redirect(`${back.split("#")[0].replace(/([?&])(ask|error|ok)=[^&]*&?/g, "$1").replace(/[?&]$/, "")}#support`);
 }
@@ -165,4 +171,49 @@ export async function resetCalendarToken() {
   await supabase.from("calendar_tokens").upsert({ user_id: profile.id, token: crypto.randomUUID() }, { onConflict: "user_id" });
   revalidatePath("/learn/profile");
   redirect("/learn/profile?ok=" + encodeURIComponent("Calendar link replaced. Subscribe again with the new link."));
+}
+
+
+// ---------- speaking tasks ----------
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Saves the row for a recording the browser has already uploaded to private storage. */
+export async function createSpeakingSubmission(input: {
+  courseId: string;
+  lessonId: string;
+  path: string;
+  mime: string;
+  durationSec: number | null;
+  note: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  const profile = await requireRole(["learner", "tutor", "admin"]);
+  if (!UUID_RE.test(input.courseId) || !UUID_RE.test(input.lessonId)) return { ok: false, error: "Invalid lesson." };
+  // The file must sit in this person's own folder for this lesson (row level security checks this again).
+  if (!input.path.startsWith(`${profile.id}/${input.lessonId}/`) || input.path.includes("..")) return { ok: false, error: "Invalid file." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("speaking_submissions").insert({
+    course_id: input.courseId,
+    lesson_id: input.lessonId,
+    learner_id: profile.id,
+    audio_path: input.path,
+    mime: input.mime.slice(0, 60),
+    duration_sec: input.durationSec && input.durationSec > 0 ? Math.min(3600, Math.round(input.durationSec)) : null,
+    learner_note: input.note.trim().slice(0, 1000) || null,
+  });
+  if (error) return { ok: false, error: "Your recording could not be saved. Are you enrolled in this course?" };
+  revalidatePath("/learn", "layout");
+  return { ok: true };
+}
+
+export async function deleteSpeakingSubmission(formData: FormData) {
+  const profile = await requireRole(["learner", "tutor", "admin"]);
+  const id = str(formData, "id");
+  const back = str(formData, "redirect_to");
+  const supabase = await createClient();
+  const { data } = await supabase.from("speaking_submissions").select("audio_path").eq("id", id).eq("learner_id", profile.id).eq("status", "submitted").maybeSingle();
+  if (data) {
+    await supabase.from("speaking_submissions").delete().eq("id", id).eq("learner_id", profile.id);
+    await supabase.storage.from("speaking").remove([(data as { audio_path: string }).audio_path]);
+  }
+  redirect(/^\/learn\//.test(back) && !back.includes("//") ? `${back}#speaking` : "/learn");
 }
