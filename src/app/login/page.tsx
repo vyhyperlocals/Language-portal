@@ -22,8 +22,13 @@ export default async function LoginPage({
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
-        <Link href="/" className="mb-8 block text-center text-xl font-bold text-stone-900">
-          <span className="hindi mr-2 text-orange-600">हि</span>
+        <Link href="/" className="mb-8 flex items-center justify-center gap-2.5 text-xl font-bold text-stone-900">
+          <span
+            className="hindi flex h-10 w-10 items-center justify-center rounded-xl bg-orange-700 text-xl leading-none text-white"
+            aria-hidden="true"
+          >
+            हि
+          </span>
           {site.name}
         </Link>
         <div className="card p-8">
@@ -45,6 +50,11 @@ export default async function LoginPage({
           <p className="mt-6 text-xs text-stone-500">
             New here? Signing in with Google creates your learner account. Tutor and admin access is granted by an
             administrator.
+          </p>
+          <p className="mt-3 text-xs text-stone-500">
+            By continuing you agree to our{" "}
+            <Link href="/terms" className="underline hover:text-stone-900">Terms of Service</Link> and{" "}
+            <Link href="/privacy" className="underline hover:text-stone-900">Privacy Policy</Link>.
           </p>
         </div>
         <p className="mt-6 text-center text-sm text-stone-600">

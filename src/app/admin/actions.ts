@@ -84,6 +84,86 @@ export async function deleteCourse(formData: FormData) {
   go("/admin/courses", "ok", "Course deleted");
 }
 
+// ---------- experts ----------
+const splitList = (value: string, separator: RegExp) =>
+  value
+    .split(separator)
+    .map((v) => v.trim().slice(0, 160))
+    .filter(Boolean)
+    .slice(0, 12);
+
+export async function createExpert(formData: FormData) {
+  await requireRole(["admin"]);
+  const full_name = str(formData, "full_name");
+  const slug = slugify(str(formData, "slug") || full_name);
+  if (!full_name || !slug) go("/admin/experts", "error", "Name is required");
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("expert_profiles")
+    .insert({ full_name, slug, is_published: false })
+    .select("id")
+    .single();
+  if (error) go("/admin/experts", "error", error.message.includes("duplicate") ? "That slug is already used" : error.message);
+  revalidatePath("/admin/experts");
+  redirect(`/admin/experts/${data!.id}?ok=${encodeURIComponent("Expert created. Add details, then publish.")}`);
+}
+
+export async function updateExpert(formData: FormData) {
+  await requireRole(["admin"]);
+  const id = str(formData, "id");
+  const back = `/admin/experts/${id}`;
+  const full_name = str(formData, "full_name");
+  const slug = slugify(str(formData, "slug") || full_name);
+  if (!full_name || !slug) go(back, "error", "Name and slug are required");
+
+  const photoInput = optional(formData, "photo_url");
+  const photo_url = safeUrl(photoInput);
+  if (photoInput && !photo_url) go(back, "error", "The photo link must start with https://");
+
+  const experience = intOr(formData, "experience_years", -1);
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("expert_profiles")
+    .update({
+      full_name,
+      slug,
+      headline: optional(formData, "headline"),
+      bio: optional(formData, "bio"),
+      credentials: splitList(str(formData, "credentials"), /\r?\n/),
+      specialties: splitList(str(formData, "specialties"), /[,\n]/),
+      languages: splitList(str(formData, "languages"), /[,\n]/),
+      experience_years: experience >= 0 && experience <= 80 ? experience : null,
+      photo_url,
+      profile_id: optional(formData, "profile_id"),
+      position: Math.max(0, intOr(formData, "position", 0)),
+      is_published: str(formData, "status") === "published",
+    })
+    .eq("id", id);
+  if (error) {
+    const message = error.message.includes("duplicate")
+      ? error.message.includes("profile_id")
+        ? "That tutor account is already linked to another expert"
+        : "That slug is already used"
+      : error.message;
+    go(back, "error", message);
+  }
+  revalidatePath("/admin/experts");
+  revalidatePath("/experts");
+  revalidatePath("/");
+  go(back, "ok", "Expert saved");
+}
+
+export async function deleteExpert(formData: FormData) {
+  await requireRole(["admin"]);
+  const supabase = await createClient();
+  const { error } = await supabase.from("expert_profiles").delete().eq("id", str(formData, "id"));
+  if (error) go("/admin/experts", "error", error.message);
+  revalidatePath("/admin/experts");
+  revalidatePath("/experts");
+  revalidatePath("/");
+  go("/admin/experts", "ok", "Expert deleted");
+}
+
 // ---------- lessons ----------
 function lessonFields(formData: FormData) {
   const kind = str(formData, "kind");

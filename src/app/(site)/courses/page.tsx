@@ -8,7 +8,7 @@ import type { Course } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Hindi courses",
-  description: "Browse live and self-paced Hindi courses from beginner (A1) to upper intermediate (B2).",
+  description: "Browse live, expert-led Hindi courses from beginner (A1) to upper intermediate (B2).",
 };
 export const dynamic = "force-dynamic";
 
@@ -26,11 +26,16 @@ export default async function CoursesPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="text-4xl font-extrabold text-stone-900">Hindi courses</h1>
-      <p className="mt-2 max-w-2xl text-stone-600">
+      <p className="eyebrow">Courses</p>
+      <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-stone-900 sm:text-5xl">Hindi courses, taught live by experts</h1>
+      <p className="section-lead">
         From your first words to confident conversation. Not sure where to start?{" "}
         <Link href="/demo" className="font-medium text-orange-700 underline">
           Book a free demo class
+        </Link>{" "}
+        or{" "}
+        <Link href="/experts" className="font-medium text-orange-700 underline">
+          meet the experts
         </Link>
         .
       </p>

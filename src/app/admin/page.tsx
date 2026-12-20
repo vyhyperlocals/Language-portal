@@ -40,6 +40,7 @@ export default async function AdminOverview() {
         <h2 className="font-semibold text-stone-900">Typical workflow</h2>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-700">
           <li>Ask a tutor to sign in with Google once, then make them a tutor under Users and roles.</li>
+          <li>Add the tutor&apos;s public profile under Experts and publish it. It appears on the website.</li>
           <li>Create a course, add lessons and publish it.</li>
           <li>Create a cohort for the course and assign the tutor.</li>
           <li>Enroll learners into the cohort. The tutor then schedules live classes.</li>
