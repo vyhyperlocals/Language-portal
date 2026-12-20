@@ -18,16 +18,34 @@ export function LessonFields({ lesson }: { lesson?: Lesson }) {
         </select>
       </div>
       <div className="sm:col-span-3">
-        <label className="label">Content (Devanagari is supported)</label>
-        <textarea name="content" rows={6} defaultValue={lesson?.content ?? ""} className="input hindi" />
+        <label className="label">Content (Devanagari is supported). Use ## for headings, | tables |, &gt; for callouts and **bold**</label>
+        <textarea name="content" rows={10} defaultValue={lesson?.content ?? ""} className="input hindi" />
       </div>
       <div className="sm:col-span-2">
-        <label className="label">Video embed URL (optional)</label>
-        <input name="video_url" type="url" defaultValue={lesson?.video_url ?? ""} className="input" placeholder="https://…/iframe" />
+        <label className="label">Video link (YouTube, Vimeo or an .mp4 file)</label>
+        <input name="video_url" type="url" defaultValue={lesson?.video_url ?? ""} className="input" placeholder="https://www.youtube.com/watch?v=…" />
       </div>
       <div>
         <label className="label">Duration (minutes)</label>
         <input name="duration_min" type="number" min={0} defaultValue={lesson?.duration_min ?? ""} className="input" />
+      </div>
+      <div className="sm:col-span-3">
+        <label className="label">Audio link (an .mp3 file or any audio URL, optional)</label>
+        <input name="audio_url" type="url" defaultValue={lesson?.audio_url ?? ""} className="input" placeholder="https://…/lesson.mp3" />
+      </div>
+      <div className="sm:col-span-3">
+        <label className="label">Transcript (optional, shown under the lesson)</label>
+        <textarea name="transcript" rows={4} defaultValue={lesson?.transcript ?? ""} className="input hindi" />
+      </div>
+      <div className="sm:col-span-3">
+        <label className="label">Downloads and links (one per line: Title | https://link)</label>
+        <textarea
+          name="resources"
+          rows={3}
+          defaultValue={(lesson?.resources ?? []).map((r) => `${r.title} | ${r.url}`).join("\n")}
+          className="input"
+          placeholder="Vocabulary sheet (PDF) | https://…"
+        />
       </div>
       <label className="flex items-center gap-2 text-sm text-stone-800 sm:col-span-3">
         <input type="checkbox" name="is_preview" defaultChecked={lesson?.is_preview} className="h-4 w-4 accent-orange-600" />

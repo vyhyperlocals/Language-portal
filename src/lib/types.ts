@@ -24,8 +24,14 @@ export interface Course {
   audience: string[];
   price_inr: number;
   price_usd: number;
+  price_on_request: boolean;
   status: "draft" | "published";
   created_at: string;
+}
+
+export interface LessonResource {
+  title: string;
+  url: string;
 }
 
 export interface Lesson {
@@ -36,8 +42,34 @@ export interface Lesson {
   kind: "video" | "reading" | "quiz" | "speaking";
   content: string | null;
   video_url: string | null;
+  audio_url: string | null;
+  transcript: string | null;
+  resources: LessonResource[];
   duration_min: number | null;
   is_preview: boolean;
+}
+
+export interface QuizQuestion {
+  id: string;
+  lesson_id: string;
+  position: number;
+  prompt: string;
+  options: string[];
+  correct_index: number;
+  explanation: string | null;
+  follow_up: string | null;
+}
+
+export interface LessonMessage {
+  id: string;
+  course_id: string;
+  lesson_id: string | null;
+  learner_id: string;
+  author_id: string | null;
+  author_name: string | null;
+  author_role: Role;
+  body: string;
+  created_at: string;
 }
 
 export interface SyllabusItem {
@@ -48,6 +80,9 @@ export interface SyllabusItem {
   kind: Lesson["kind"];
   duration_min: number | null;
   is_preview: boolean;
+  has_video?: boolean;
+  has_audio?: boolean;
+  has_quiz?: boolean;
 }
 
 export interface Cohort {

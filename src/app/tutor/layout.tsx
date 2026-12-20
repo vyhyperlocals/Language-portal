@@ -6,7 +6,10 @@ export const dynamic = "force-dynamic";
 export default async function TutorLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireRole(["tutor", "admin"]);
   return (
-    <PortalShell profile={profile} area="Tutor portal" nav={[{ href: "/tutor", label: "My cohorts" }]}>
+    <PortalShell profile={profile} area="Tutor portal" nav={[
+        { href: "/tutor", label: "My cohorts" },
+        { href: "/tutor/inbox", label: "Student questions" },
+      ]}>
       {children}
     </PortalShell>
   );

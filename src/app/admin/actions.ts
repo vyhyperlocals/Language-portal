@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { intOr, optional, safeUrl, str } from "@/lib/format";
+import { intOr, optional, parseResources, safeUrl, str } from "@/lib/format";
 import { LEVELS, SEGMENTS } from "@/config/site";
 
 const go = (path: string, key: "ok" | "error", msg: string): never =>
@@ -66,6 +66,7 @@ export async function updateCourse(formData: FormData) {
       audience,
       price_inr: Math.max(0, intOr(formData, "price_inr", 0)),
       price_usd: Math.max(0, intOr(formData, "price_usd", 0)),
+      price_on_request: formData.get("price_on_request") === "on",
       status: str(formData, "status") === "published" ? "published" : "draft",
     })
     .eq("id", id);
@@ -172,6 +173,9 @@ function lessonFields(formData: FormData) {
     kind: ["video", "reading", "quiz", "speaking"].includes(kind) ? kind : "reading",
     content: optional(formData, "content"),
     video_url: safeUrl(optional(formData, "video_url")),
+    audio_url: safeUrl(optional(formData, "audio_url")),
+    transcript: optional(formData, "transcript"),
+    resources: parseResources(str(formData, "resources")),
     duration_min: intOr(formData, "duration_min", 0) || null,
     is_preview: formData.get("is_preview") === "on",
   };
@@ -218,6 +222,54 @@ export async function deleteLesson(formData: FormData) {
   if (error) go(back, "error", error.message);
   revalidatePath(back);
   go(back, "ok", "Lesson deleted");
+}
+
+// ---------- quiz questions ----------
+export async function addQuizQuestion(formData: FormData) {
+  await requireRole(["admin"]);
+  const courseId = str(formData, "course_id");
+  const lessonId = str(formData, "lesson_id");
+  const back = `/admin/courses/${courseId}`;
+  const prompt = str(formData, "prompt");
+  const options = str(formData, "options")
+    .split(/\r?\n/)
+    .map((o) => o.trim())
+    .filter(Boolean);
+  const correct = intOr(formData, "correct", 0) - 1;
+  if (!prompt) go(back, "error", "The question is required");
+  if (options.length < 2 || options.length > 6) go(back, "error", "Give between 2 and 6 answer options, one per line");
+  if (correct < 0 || correct >= options.length) go(back, "error", "The correct answer number must match one of the options");
+
+  const supabase = await createClient();
+  const { data: last } = await supabase
+    .from("quiz_questions")
+    .select("position")
+    .eq("lesson_id", lessonId)
+    .order("position", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const { error } = await supabase.from("quiz_questions").insert({
+    lesson_id: lessonId,
+    position: (last?.position ?? 0) + 1,
+    prompt,
+    options,
+    correct_index: correct,
+    explanation: optional(formData, "explanation"),
+    follow_up: optional(formData, "follow_up"),
+  });
+  if (error) go(back, "error", error.message);
+  revalidatePath(back);
+  go(back, "ok", "Question added");
+}
+
+export async function deleteQuizQuestion(formData: FormData) {
+  await requireRole(["admin"]);
+  const back = `/admin/courses/${str(formData, "course_id")}`;
+  const supabase = await createClient();
+  const { error } = await supabase.from("quiz_questions").delete().eq("id", str(formData, "id"));
+  if (error) go(back, "error", error.message);
+  revalidatePath(back);
+  go(back, "ok", "Question deleted");
 }
 
 // ---------- cohorts ----------

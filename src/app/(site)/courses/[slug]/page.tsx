@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getProfile } from "@/lib/auth";
 import { formatDate, formatPrice } from "@/lib/format";
-import { LEVEL_LABELS } from "@/config/site";
+import { LEVEL_LABELS, site } from "@/config/site";
 import { getExpertsByProfileIds } from "@/lib/experts";
 import { ExpertAvatar } from "@/components/ExpertAvatar";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -60,7 +60,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
       .maybeSingle();
     enrolled = Boolean(row);
   }
-  const isFree = course.price_inr === 0 && course.price_usd === 0;
+  const isFree = !course.price_on_request && course.price_inr === 0 && course.price_usd === 0;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -111,6 +111,9 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
                   </span>
                   <span className="hindi flex-1 text-sm text-stone-900">{l.title}</span>
                   {l.is_preview && <span className="badge">Free preview</span>}
+                  {l.has_quiz && <span className="badge-muted">Quiz</span>}
+                  {l.has_audio && <span className="badge-muted">Audio</span>}
+                  {l.has_video && <span className="badge-muted">Video</span>}
                   <span className="badge-muted capitalize">{l.kind}</span>
                   {l.duration_min && <span className="hidden text-xs text-stone-500 sm:inline">{l.duration_min} min</span>}
                 </li>
@@ -146,8 +149,15 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
                   Request a seat
                 </Link>
                 <p className="mt-2 text-xs text-stone-500">
-                  Online payment is coming soon. Request a seat and we will contact you to enrol you.
+                  {course.price_on_request
+                    ? "Fees are shared on request. Request a seat or call us and we will get back to you."
+                    : "Online payment is coming soon. Request a seat and we will contact you to enrol you."}
                 </p>
+                {course.price_on_request && (
+                  <a href={site.phone.href} className="btn-gold mt-3 w-full">
+                    Call {site.phone.display}
+                  </a>
+                )}
               </>
             )}
           </div>
