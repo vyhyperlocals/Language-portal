@@ -11,6 +11,7 @@ export interface Profile {
   timezone: string | null;
   goal: string | null;
   level: string | null;
+  email_notifications: boolean;
   created_at: string;
 }
 

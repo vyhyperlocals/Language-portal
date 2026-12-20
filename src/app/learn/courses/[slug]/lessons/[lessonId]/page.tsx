@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
 import { isDirectVideo, safeUrl, toEmbedUrl } from "@/lib/format";
+import { parseVocab } from "@/lib/vocab";
+import { SpeedPlayer } from "@/components/SpeedPlayer";
+import { Flashcards } from "@/components/Flashcards";
+import { LessonNotes } from "@/components/LessonNotes";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Flash } from "@/components/Flash";
 import { RichText } from "@/components/RichText";
@@ -40,10 +44,13 @@ export default async function LessonPage({
   const prev = lessons[index - 1];
   const next = lessons[index + 1];
 
-  const [{ data: prog }, { data: quizData }] = await Promise.all([
+  const [{ data: prog }, { data: quizData }, { data: noteRow }] = await Promise.all([
     supabase.from("lesson_progress").select("lesson_id").eq("user_id", profile.id).eq("lesson_id", lesson.id).maybeSingle(),
     supabase.from("quiz_questions").select("*").eq("lesson_id", lesson.id).order("position"),
+    supabase.from("lesson_notes").select("body").eq("user_id", profile.id).eq("lesson_id", lesson.id).maybeSingle(),
   ]);
+  const vocab = parseVocab(lesson.content);
+  const exportBase = `/learn/export/vocab?course=${encodeURIComponent(course.slug)}&lesson=${lesson.id}`;
   const done = Boolean(prog);
   const questions = (quizData ?? []) as QuizQuestion[];
   const here = `/learn/courses/${course.slug}/lessons/${lesson.id}`;
@@ -68,10 +75,12 @@ export default async function LessonPage({
       <Flash error={error} />
 
       {videoUrl && (
-        <div className="aspect-video overflow-hidden rounded-xl bg-black">
-          {isDirectVideo(videoUrl) ? (
-            <video src={videoUrl} controls preload="metadata" className="h-full w-full" title={lesson.title} />
-          ) : (
+        isDirectVideo(videoUrl) ? (
+          <div className="overflow-hidden rounded-xl bg-black">
+            <SpeedPlayer kind="video" src={videoUrl} title={lesson.title} className="aspect-video bg-black object-contain" />
+          </div>
+        ) : (
+          <div className="aspect-video overflow-hidden rounded-xl bg-black">
             <iframe
               src={videoUrl}
               title={lesson.title}
@@ -79,8 +88,8 @@ export default async function LessonPage({
               allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
               allowFullScreen
             />
-          )}
-        </div>
+          </div>
+        )
       )}
 
       {audioUrl && (
@@ -89,7 +98,7 @@ export default async function LessonPage({
             <Icon name="mic" className="h-4 w-4 text-orange-700" />
             Listen to your tutor
           </p>
-          <audio src={audioUrl} controls preload="none" className="mt-2 w-full" />
+          <div className="mt-2"><SpeedPlayer kind="audio" src={audioUrl} title={lesson.title} /></div>
         </div>
       )}
 
@@ -97,6 +106,10 @@ export default async function LessonPage({
         <div className="card">
           <RichText text={lesson.content} />
         </div>
+      )}
+
+      {vocab.length > 0 && (
+        <Flashcards items={vocab} csvHref={`${exportBase}&format=csv`} ankiHref={`${exportBase}&format=anki`} />
       )}
 
       {lesson.transcript && (
@@ -128,6 +141,8 @@ export default async function LessonPage({
       )}
 
       {questions.length > 0 && <QuizPlayer questions={questions} askBase={here} />}
+
+      <LessonNotes lessonId={lesson.id} initial={(noteRow as { body: string } | null)?.body ?? ""} />
 
       <SupportThread
         courseId={course.id}

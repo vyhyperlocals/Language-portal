@@ -5,6 +5,7 @@ import { requireRole } from "@/lib/auth";
 import { LocalTime } from "@/components/LocalTime";
 import { Flash } from "@/components/Flash";
 import { SupportThread } from "@/components/SupportThread";
+import { parseVocab } from "@/lib/vocab";
 import type { Course, Lesson, LiveSession } from "@/lib/types";
 
 export default async function LearnCoursePage({
@@ -50,6 +51,8 @@ export default async function LearnCoursePage({
   ]);
 
   const items = (lessons ?? []) as Pick<Lesson, "id" | "position" | "title" | "kind" | "duration_min" | "video_url" | "audio_url">[];
+  const { data: contentRows } = await supabase.from("lessons").select("content").eq("course_id", c.id);
+  const vocabCount = ((contentRows ?? []) as { content: string | null }[]).reduce((n, r) => n + parseVocab(r.content).length, 0);
   const { data: quizRows } = items.length
     ? await supabase.from("quiz_questions").select("lesson_id").in("lesson_id", items.map((l) => l.id))
     : { data: [] as { lesson_id: string }[] };
@@ -82,6 +85,19 @@ export default async function LearnCoursePage({
           </Link>
         )}
       </div>
+
+      {vocabCount > 0 && (
+        <section className="card flex flex-wrap items-center justify-between gap-3" aria-label="Vocabulary export">
+          <div>
+            <p className="font-semibold text-stone-900">Take the vocabulary with you</p>
+            <p className="text-sm text-stone-600">{vocabCount} words and phrases from every lesson, ready for a spreadsheet or for Anki.</p>
+          </div>
+          <div className="flex gap-2">
+            <a href={`/learn/export/vocab?course=${c.slug}&format=csv`} className="btn-secondary px-3 py-1.5" download>Download CSV</a>
+            <a href={`/learn/export/vocab?course=${c.slug}&format=anki`} className="btn-secondary px-3 py-1.5" download>Anki file</a>
+          </div>
+        </section>
+      )}
 
       <section>
         <h2 className="text-xl font-semibold text-stone-900">Lessons</h2>
@@ -122,7 +138,10 @@ export default async function LearnCoursePage({
                   <p className="text-xs text-stone-600"><LocalTime iso={s.starts_at} /> · {s.duration_min} min</p>
                   {s.notes && <p className="mt-1 text-xs text-stone-600">{s.notes}</p>}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
+                  {new Date(s.starts_at).getTime() > Date.now() && (
+                    <a href={`/learn/sessions/${s.id}/ics`} className="btn-secondary px-3 py-1.5">Add to calendar</a>
+                  )}
                   {s.recording_url && <a href={s.recording_url} target="_blank" rel="noopener noreferrer" className="btn-secondary px-3 py-1.5">Recording</a>}
                   {!s.recording_url && s.meeting_url && new Date(s.starts_at).getTime() > Date.now() - 2 * 60 * 60 * 1000 && (
                     <a href={s.meeting_url} target="_blank" rel="noopener noreferrer" className="btn-primary px-3 py-1.5">Join</a>
