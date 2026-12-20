@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { LocalTime } from "@/components/LocalTime";
 import { SubmitButton } from "@/components/SubmitButton";
 import { AutoRefresh } from "@/components/AutoRefresh";
+import { TemplatePicker, type ReplyTemplate } from "@/components/TemplatePicker";
 import { sendSupportMessage } from "@/app/learn/actions";
 import type { LessonMessage, Profile } from "@/lib/types";
 
@@ -20,6 +21,7 @@ export async function SupportThread({
   prefill,
   heading = "Ask your tutor",
   intro,
+  learnerName,
 }: {
   courseId: string;
   lessonId: string | null;
@@ -29,6 +31,7 @@ export async function SupportThread({
   prefill?: string;
   heading?: string;
   intro?: string;
+  learnerName?: string;
 }) {
   const supabase = await createClient();
   let query = supabase
@@ -42,6 +45,14 @@ export async function SupportThread({
   const { data } = await query;
   const messages = (data ?? []) as LessonMessage[];
   const asLearner = viewer.id === learnerId;
+  const isStaffReply = !asLearner && viewer.role !== "learner";
+  let templates: ReplyTemplate[] = [];
+  if (isStaffReply) {
+    const { data: tpl } = await supabase.from("reply_templates").select("id, title, body, owner_id").order("title");
+    templates = ((tpl ?? []) as { id: string; title: string; body: string; owner_id: string | null }[]).map((t) => ({
+      id: t.id, title: t.title, body: t.body, shared: t.owner_id === null,
+    }));
+  }
 
   return (
     <section id="support" aria-labelledby="support-heading" className="scroll-mt-24">
@@ -90,6 +101,7 @@ export async function SupportThread({
         <input type="hidden" name="lesson_id" value={lessonId ?? ""} />
         <input type="hidden" name="learner_id" value={learnerId} />
         <input type="hidden" name="redirect_to" value={redirectTo} />
+        {isStaffReply && <TemplatePicker templates={templates} learnerName={learnerName} targetId="support-body" />}
         <label htmlFor="support-body" className="label">Your message</label>
         <textarea
           id="support-body"
@@ -101,7 +113,12 @@ export async function SupportThread({
           className="input hindi"
           placeholder={asLearner ? "Type your question or answer, in English or Hindi" : "Write your reply"}
         />
-        <SubmitButton pendingText="Sending…">Send message</SubmitButton>
+        <div className="flex flex-wrap gap-2">
+          <SubmitButton pendingText="Sending…">Send message</SubmitButton>
+          {isStaffReply && (
+            <SubmitButton name="resolve" value="1" className="btn-secondary" pendingText="Sending…">Send and mark resolved</SubmitButton>
+          )}
+        </div>
       </form>
     </section>
   );

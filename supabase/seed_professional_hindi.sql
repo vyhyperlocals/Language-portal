@@ -378,7 +378,7 @@ You represent a foreign company that wants to buy goods from an Indian supplier.
 
 ## Perform
 
-Either book a live role-play with your tutor, or record yourself speaking both parts for 3 to 4 minutes. Share the recording link in the chat below.
+Either book a live role-play with your tutor, or record yourself speaking both parts for 3 to 4 minutes, using the recorder below the lesson. Your tutor will listen and send you feedback scored on five criteria.
 
 ## How your tutor will respond
 

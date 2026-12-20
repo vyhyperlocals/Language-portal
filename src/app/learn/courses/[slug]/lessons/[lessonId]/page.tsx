@@ -7,6 +7,7 @@ import { parseVocab } from "@/lib/vocab";
 import { SpeedPlayer } from "@/components/SpeedPlayer";
 import { Flashcards } from "@/components/Flashcards";
 import { LessonNotes } from "@/components/LessonNotes";
+import { SpeakingSection } from "@/components/SpeakingSection";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Flash } from "@/components/Flash";
 import { RichText } from "@/components/RichText";
@@ -141,6 +142,16 @@ export default async function LessonPage({
       )}
 
       {questions.length > 0 && <QuizPlayer questions={questions} askBase={here} />}
+
+      {(lesson.kind === "speaking" || profile.role === "learner") && (
+        <SpeakingSection
+          courseId={course.id}
+          lessonId={lesson.id}
+          learnerId={profile.id}
+          redirectTo={here}
+          canRecord={lesson.kind === "speaking"}
+        />
+      )}
 
       <LessonNotes lessonId={lesson.id} initial={(noteRow as { body: string } | null)?.body ?? ""} />
 

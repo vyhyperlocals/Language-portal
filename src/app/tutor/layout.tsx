@@ -9,6 +9,8 @@ export default async function TutorLayout({ children }: { children: React.ReactN
     <PortalShell profile={profile} area="Tutor portal" nav={[
         { href: "/tutor", label: "My cohorts" },
         { href: "/tutor/inbox", label: "Student questions" },
+        { href: "/tutor/speaking", label: "Speaking tasks" },
+        { href: "/tutor/templates", label: "Quick replies" },
       ]}>
       {children}
     </PortalShell>
