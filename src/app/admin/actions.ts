@@ -7,6 +7,13 @@ import { requireRole } from "@/lib/auth";
 import { intOr, optional, parseResources, safeUrl, str } from "@/lib/format";
 import { LEVELS, SEGMENTS } from "@/config/site";
 
+const optInt = (fd: FormData, key: string): number | null => {
+  const v = str(fd, key);
+  if (v === "") return null;
+  const n = Number.parseInt(v, 10);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+};
+
 const go = (path: string, key: "ok" | "error", msg: string): never =>
   redirect(`${path}?${key}=${encodeURIComponent(msg)}`);
 
@@ -67,6 +74,15 @@ export async function updateCourse(formData: FormData) {
       price_inr: Math.max(0, intOr(formData, "price_inr", 0)),
       price_usd: Math.max(0, intOr(formData, "price_usd", 0)),
       price_on_request: formData.get("price_on_request") === "on",
+      outcomes: str(formData, "outcomes")
+        .split(/\r?\n/)
+        .map((o) => o.trim().slice(0, 200))
+        .filter(Boolean)
+        .slice(0, 12),
+      certificate: formData.get("certificate") === "on",
+      live_sessions_included: optInt(formData, "live_sessions_included"),
+      live_session_minutes: optInt(formData, "live_session_minutes") || null,
+      live_package_note: optional(formData, "live_package_note"),
       status: str(formData, "status") === "published" ? "published" : "draft",
     })
     .eq("id", id);
@@ -172,6 +188,7 @@ function lessonFields(formData: FormData) {
     title: str(formData, "title"),
     kind: ["video", "reading", "quiz", "speaking"].includes(kind) ? kind : "reading",
     content: optional(formData, "content"),
+    module: optional(formData, "module"),
     video_url: safeUrl(optional(formData, "video_url")),
     audio_url: safeUrl(optional(formData, "audio_url")),
     transcript: optional(formData, "transcript"),

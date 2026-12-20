@@ -71,6 +71,11 @@ export default async function LearnCoursePage({
           </div>
           <p className="mt-1 text-sm text-stone-600">{completed} of {items.length} lessons complete</p>
         </div>
+        {c.certificate && items.length > 0 && completed === items.length && (
+          <Link href={`/learn/courses/${c.slug}/certificate`} className="btn-gold mt-3 ml-2">
+            Get your certificate
+          </Link>
+        )}
         {nextLesson && (
           <Link href={`/learn/courses/${c.slug}/lessons/${nextLesson.id}`} className="btn-primary mt-4">
             {completed === 0 ? "Start course" : completed === items.length ? "Review course" : "Continue learning"}

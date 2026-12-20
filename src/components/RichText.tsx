@@ -33,7 +33,7 @@ const splitRow = (l: string) =>
     .map((c) => c.trim());
 const isSeparator = (l: string) => /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l.trim());
 
-export function RichText({ text }: { text: string }) {
+export function RichText({ text, size = "lg" }: { text: string; size?: "lg" | "base" }) {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
   const blocks: ReactNode[] = [];
   let i = 0;
@@ -164,5 +164,5 @@ export function RichText({ text }: { text: string }) {
     );
   }
 
-  return <div className="hindi text-lg leading-8 text-stone-800">{blocks}</div>;
+  return <div className={`hindi text-stone-800 ${size === "lg" ? "text-lg leading-8" : "text-base leading-7"}`}>{blocks}</div>;
 }

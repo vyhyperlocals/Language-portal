@@ -25,6 +25,11 @@ export interface Course {
   price_inr: number;
   price_usd: number;
   price_on_request: boolean;
+  outcomes: string[];
+  certificate: boolean;
+  live_sessions_included: number | null;
+  live_session_minutes: number | null;
+  live_package_note: string | null;
   status: "draft" | "published";
   created_at: string;
 }
@@ -45,6 +50,7 @@ export interface Lesson {
   audio_url: string | null;
   transcript: string | null;
   resources: LessonResource[];
+  module: string | null;
   duration_min: number | null;
   is_preview: boolean;
 }
@@ -83,6 +89,7 @@ export interface SyllabusItem {
   has_video?: boolean;
   has_audio?: boolean;
   has_quiz?: boolean;
+  module?: string | null;
 }
 
 export interface Cohort {

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = site.url.replace(/\/$/, "");
-  const entries: MetadataRoute.Sitemap = ["", "/experts", "/courses", "/demo"].map((path) => ({
+  const entries: MetadataRoute.Sitemap = ["", "/diplomats", "/business", "/experts", "/courses", "/demo"].map((path) => ({
     url: `${base}${path}`,
     changeFrequency: "weekly",
     priority: path === "" ? 1 : 0.8,

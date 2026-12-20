@@ -20,17 +20,17 @@ begin
     'An advanced programme in formal register, negotiation, correspondence and public address',
     $t$An advanced programme for learners who already speak everyday Hindi and now need to work in it: in embassies and ministries, in boardrooms and at public events. Taught personally by an experienced academic, it takes you from the formal register to meetings and negotiation, the language of diplomacy and the press, formal correspondence, public address and the etiquette of building relationships in India.
 
-What you get
-• 12 structured lessons in four modules, ending with a capstone address
-• Reading, dialogues with transcripts, vocabulary tables and room for your tutor's video, audio and downloads
-• Quizzes with explanations and follow-up questions that you can take up with your tutor
-• A private support chat on every lesson, answered by your tutor
-• Speaking tasks and a negotiation role-play with personal feedback
+## What you get
+- 12 structured lessons in four modules, ending with a capstone address
+- Reading, dialogues with transcripts, vocabulary tables and room for your tutor's video, audio and downloads
+- Quizzes with explanations and follow-up questions that you can take up with your tutor
+- A private support chat on every lesson, answered by your tutor
+- Speaking tasks and a negotiation role-play with personal feedback
 
-Who it is for
+## Who it is for
 Diplomats and embassy staff, senior executives and entrepreneurs doing business in India, and advanced learners who want a professional register.
 
-Entry level
+## Entry level
 You can read Devanagari comfortably and use the present, past and future tenses. Not sure? Book a free demo class and your tutor will check your level.$t$,
     'B2', '{diplomat,professional,foreigner,nri}', 0, 0, true, 'published'
   ) returning id into c_id;
@@ -729,6 +729,29 @@ Your address must include:
 ## What happens next
 
 Your tutor will give detailed feedback on register, vocabulary, accuracy and delivery, and will suggest what to practise next, whether that is a more advanced programme or sessions tailored to your work. Congratulations on getting this far.$t$);
+
+  -- Group the lessons into modules, tidy their titles and list what learners will be able to do.
+  update public.lessons l set
+    module = case
+      when l.position = 1 then 'Start here'
+      when l.position in (2, 3) then 'Module 1 · Formal register and protocol'
+      when l.position in (4, 5, 6) then 'Module 2 · Meetings and negotiation'
+      when l.position in (7, 8, 9) then 'Module 3 · Diplomacy and the written word'
+      else 'Module 4 · Speaking and culture'
+    end,
+    title = regexp_replace(l.title, '^Module \d+ · ', '')
+  where l.course_id = c_id;
+
+  update public.courses set outcomes = array[
+    $t$Address and introduce officials, ministers and ambassadors with the right honorifics$t$,
+    $t$Take part in formal meetings: raise proposals, ask for clarification and follow the minutes$t$,
+    $t$Negotiate with tact: agree, disagree politely and propose a compromise$t$,
+    $t$Read Hindi press reports and official statements on bilateral relations$t$,
+    $t$Write formal letters and emails in correct official Hindi$t$,
+    $t$Deliver a short address, thank your hosts and answer questions$t$,
+    $t$Use hospitality and small talk to build relationships in India$t$,
+    $t$Use the formal passive, conditions and connectors that official Hindi relies on$t$
+  ] where id = c_id;
 
   raise notice 'Seeded course % with its lessons and quizzes.', c_id;
 end

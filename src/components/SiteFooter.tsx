@@ -5,7 +5,7 @@ import { site } from "@/config/site";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-orange-200 bg-white">
+    <footer className="mt-24 border-t border-orange-200 bg-white print:hidden">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
         <div>
           <p className="flex items-center gap-2.5 font-display text-lg font-bold text-navy-900">
@@ -22,6 +22,8 @@ export function SiteFooter() {
           <ul className="mt-2 space-y-1.5 text-stone-600">
             <li><Link href="/experts" className="hover:text-orange-700">Your tutor</Link></li>
             <li><Link href="/courses" className="hover:text-orange-700">All courses</Link></li>
+            <li><Link href="/diplomats" className="hover:text-orange-700">Hindi for diplomats</Link></li>
+            <li><Link href="/business" className="hover:text-orange-700">Hindi for business leaders</Link></li>
             <li><Link href="/demo" className="hover:text-orange-700">Book a free demo class</Link></li>
             <li><Link href="/login" className="hover:text-orange-700">Learner and tutor login</Link></li>
           </ul>

@@ -8,7 +8,7 @@ import { SEGMENTS } from "@/config/site";
 
 const initial: LeadState = { ok: false, message: "" };
 
-export function DemoForm({ interest, kind = "demo" }: { interest?: string; kind?: "demo" | "enroll" }) {
+export function DemoForm({ interest, kind = "demo", segment }: { interest?: string; kind?: "demo" | "enroll"; segment?: string }) {
   const [state, action] = useActionState(submitLead, initial);
 
   if (state.ok) {
@@ -47,7 +47,7 @@ export function DemoForm({ interest, kind = "demo" }: { interest?: string; kind?
       </div>
       <div>
         <label htmlFor="segment" className="label">I am a</label>
-        <select id="segment" name="segment" className="input" defaultValue="">
+        <select id="segment" name="segment" className="input" defaultValue={segment ?? ""}>
           <option value="">Select…</option>
           {SEGMENTS.map((s) => (
             <option key={s.value} value={s.value}>{s.label}</option>

@@ -86,6 +86,29 @@ export default async function EditCoursePage({
           <label className="label">Price in US dollars (0 = free)</label>
           <input name="price_usd" type="number" min={0} defaultValue={course.price_usd} className="input" />
         </div>
+        <div className="sm:col-span-2">
+          <label className="label">What you will learn (one outcome per line, up to 12)</label>
+          <textarea name="outcomes" rows={5} defaultValue={course.outcomes.join("\n")} className="input" />
+        </div>
+        <fieldset className="grid gap-4 rounded-lg border border-stone-200 p-4 sm:col-span-2 sm:grid-cols-3">
+          <legend className="px-1 text-sm font-semibold text-stone-700">Live tutoring package (optional)</legend>
+          <div>
+            <label className="label">Live sessions included</label>
+            <input name="live_sessions_included" type="number" min={0} max={500} defaultValue={course.live_sessions_included ?? ""} className="input" />
+          </div>
+          <div>
+            <label className="label">Minutes per session</label>
+            <input name="live_session_minutes" type="number" min={5} max={600} defaultValue={course.live_session_minutes ?? ""} className="input" />
+          </div>
+          <div className="sm:col-span-3">
+            <label className="label">Package details (shown on the course page)</label>
+            <textarea name="live_package_note" rows={3} maxLength={1000} defaultValue={course.live_package_note ?? ""} className="input" />
+          </div>
+        </fieldset>
+        <label className="flex items-center gap-2 text-sm text-stone-800 sm:col-span-2">
+          <input type="checkbox" name="certificate" defaultChecked={course.certificate} className="h-4 w-4 accent-orange-600" />
+          Issue a certificate of completion when a learner finishes every lesson
+        </label>
         <label className="flex items-center gap-2 text-sm text-stone-800 sm:col-span-2">
           <input type="checkbox" name="price_on_request" defaultChecked={course.price_on_request} className="h-4 w-4 accent-orange-600" />
           Show &ldquo;Price on request&rdquo; instead of a price (the prices above are then ignored)
