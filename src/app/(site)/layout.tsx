@@ -1,6 +1,7 @@
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MobileContactBar } from "@/components/MobileContactBar";
+import { ScrollEffects } from "@/components/motion/ScrollEffects";
 import { site } from "@/config/site";
 
 // Helps search engines show the tutor's contact details and location.
@@ -26,6 +27,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <a href="#main" className="skip-link">
         Skip to content
       </a>
+      <ScrollEffects />
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />

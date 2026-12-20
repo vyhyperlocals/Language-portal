@@ -6,6 +6,7 @@ import { formatHours, formatPrice } from "@/lib/format";
 import { getCourseStats } from "@/lib/courses";
 import { LEVELS, LEVEL_LABELS, SEGMENTS } from "@/config/site";
 import type { Course } from "@/lib/types";
+import { Reveal } from "@/components/motion/Reveal";
 
 export const metadata: Metadata = {
   title: "Hindi courses",
@@ -91,13 +92,14 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
         </p>
       ) : (
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {courses.map((c) => {
+          {courses.map((c, idx) => {
             const st = stats.get(c.id);
             return (
+              <Reveal key={c.id} delay={(idx % 3) * 80} className="h-full">
               <Link
-                key={c.id}
                 href={`/courses/${c.slug}`}
-                className="card flex flex-col transition hover:border-orange-300 hover:shadow-md"
+                data-spotlight
+                className="card card-lift flex h-full flex-col"
               >
                 <div className="flex items-center gap-2">
                   <span className="badge">{c.level}</span>
@@ -120,6 +122,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
                 </div>
                 <p className="mt-4 text-sm font-semibold text-orange-700">{formatPrice(c)}</p>
               </Link>
+              </Reveal>
             );
           })}
         </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { Reveal } from "@/components/motion/Reveal";
 import { formatHours } from "@/lib/format";
 import { getCoreCourse } from "@/lib/courses";
 import { LEVEL_LABELS, site } from "@/config/site";
@@ -14,7 +15,7 @@ export async function AudienceLanding({ a }: { a: Audience }) {
     <>
       {/* Hero */}
       <section className="hero-bg">
-        <div className="mx-auto max-w-6xl px-4 py-14 md:py-20">
+        <div className="anim-fade-up mx-auto max-w-6xl px-4 py-14 md:py-20">
           <p className="eyebrow">{a.eyebrow}</p>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-tight tracking-tight text-navy-900 sm:text-5xl">
             {a.headline}
@@ -38,13 +39,13 @@ export async function AudienceLanding({ a }: { a: Audience }) {
         <p className="eyebrow">What you will be able to do</p>
         <h2 className="section-title mt-2">Clear outcomes, not just vocabulary</h2>
         <ul className="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-          {a.outcomes.map((o) => (
-            <li key={o} className="flex gap-3 text-stone-800">
+          {a.outcomes.map((o, i) => (
+            <Reveal as="li" key={o} delay={(i % 6) * 60} className="flex gap-3 text-stone-800">
               <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-900 text-orange-300">
                 <Icon name="check" className="h-3.5 w-3.5" />
               </span>
               {o}
-            </li>
+            </Reveal>
           ))}
         </ul>
       </section>
@@ -55,7 +56,7 @@ export async function AudienceLanding({ a }: { a: Audience }) {
         <h2 className="section-title mt-2">Four modules, one clear path</h2>
         <ol className="mt-8 grid gap-5 md:grid-cols-2">
           {a.modules.map((m, i) => (
-            <li key={m.title} className="card">
+            <Reveal as="li" key={m.title} delay={(i % 2) * 100} className="card card-lift">
               <div className="flex items-center gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy-900 text-sm font-bold text-orange-300">
                   {i + 1}
@@ -70,7 +71,7 @@ export async function AudienceLanding({ a }: { a: Audience }) {
                   </li>
                 ))}
               </ul>
-            </li>
+            </Reveal>
           ))}
         </ol>
 
@@ -122,11 +123,11 @@ export async function AudienceLanding({ a }: { a: Audience }) {
       {/* Why this approach */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
         <div className="grid gap-5 md:grid-cols-3">
-          {a.points.map((p) => (
-            <div key={p.title} className="card">
+          {a.points.map((p, i) => (
+            <Reveal key={p.title} delay={i * 100} className="card card-lift">
               <h3 className="font-display text-lg font-bold text-navy-900">{p.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-stone-600">{p.body}</p>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
