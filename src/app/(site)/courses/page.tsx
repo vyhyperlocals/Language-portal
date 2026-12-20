@@ -7,6 +7,7 @@ import { getCourseStats } from "@/lib/courses";
 import { LEVELS, LEVEL_LABELS, SEGMENTS } from "@/config/site";
 import type { Course } from "@/lib/types";
 import { Reveal } from "@/components/motion/Reveal";
+import { DevanagariField } from "@/components/canvas/DevanagariField";
 
 export const metadata: Metadata = {
   title: "Hindi courses",
@@ -43,7 +44,10 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
     }`;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
+    <>
+    <section className="hero-bg relative overflow-hidden border-b border-orange-200">
+      <DevanagariField variant="light" density={0.7} />
+      <div className="relative mx-auto max-w-6xl px-4 py-12">
       <p className="eyebrow">Courses</p>
       <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-navy-900 sm:text-5xl">Hindi courses, taught live by experts</h1>
       <p className="section-lead">
@@ -57,8 +61,10 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
         </Link>
         .
       </p>
-
-      <div className="mt-8 space-y-3" aria-label="Filter courses">
+      </div>
+    </section>
+    <div className="mx-auto max-w-6xl px-4 pb-12 pt-8">
+      <div className="space-y-3" aria-label="Filter courses">
         <div className="flex flex-wrap items-center gap-2">
           <span className="mr-1 text-sm font-semibold text-stone-700">Level</span>
           <Link href={chipHref(undefined, audience)} className={chip(!level)} aria-current={!level ? "true" : undefined}>All</Link>
@@ -128,5 +134,6 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
         </div>
       )}
     </div>
+    </>
   );
 }

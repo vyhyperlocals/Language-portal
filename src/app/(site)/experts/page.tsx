@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getPublishedExperts } from "@/lib/experts";
 import { ExpertCard } from "@/components/ExpertCard";
 import { Reveal } from "@/components/motion/Reveal";
+import { DevanagariField } from "@/components/canvas/DevanagariField";
 import { site } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -15,7 +16,10 @@ export default async function ExpertsPage() {
   const experts = await getPublishedExperts();
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
+    <>
+    <section className="hero-bg relative overflow-hidden border-b border-orange-200">
+      <DevanagariField variant="light" density={0.7} />
+      <div className="relative mx-auto max-w-6xl px-4 py-12">
       <p className="eyebrow">{experts.length === 1 ? "Your tutor" : "Your tutors"}</p>
       <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-navy-900 sm:text-5xl">
         {experts.length === 1 ? "Meet your Hindi tutor" : "Meet the Hindi experts"}
@@ -24,6 +28,9 @@ export default async function ExpertsPage() {
         You learn live from an experienced academic, so you should know who is teaching you. Every profile shows
         background and what they teach best.
       </p>
+      </div>
+    </section>
+    <div className="mx-auto max-w-6xl px-4 pb-12 pt-8">
 
       {experts.length === 0 ? (
         <div className="mt-10 rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center">
@@ -56,5 +63,6 @@ export default async function ExpertsPage() {
         </>
       )}
     </div>
+    </>
   );
 }
