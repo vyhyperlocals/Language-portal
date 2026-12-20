@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { notificationEmail, sendEmail, siteUrl } from "@/lib/email";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
 import { optional, str } from "@/lib/format";
@@ -49,6 +51,7 @@ export async function updateProfile(formData: FormData) {
       country: optional(formData, "country"),
       timezone: optional(formData, "timezone"),
       goal: optional(formData, "goal"),
+      email_notifications: formData.get("email_notifications") === "on",
     })
     .eq("id", profile.id);
   if (error) redirect(`/learn/profile?error=${encodeURIComponent(error.message)}`);
@@ -76,6 +79,90 @@ export async function sendSupportMessage(formData: FormData) {
     body: body.slice(0, 4000),
   });
   if (error) redirect(`${back}${back.includes("?") ? "&" : "?"}error=${encodeURIComponent("Your message could not be sent. Please try again.")}#support`);
+
+  // When staff reply, email the learner (at most once every 30 minutes per conversation).
+  const learnerId = str(formData, "learner_id");
+  if (profile.role !== "learner" && learnerId !== profile.id) {
+    await queueReplyEmail(supabase, {
+      learnerId,
+      courseId: str(formData, "course_id"),
+      lessonId: optional(formData, "lesson_id"),
+      body,
+    });
+  }
   revalidatePath(back.split("?")[0]);
   redirect(`${back.split("#")[0].replace(/([?&])(ask|error|ok)=[^&]*&?/g, "$1").replace(/[?&]$/, "")}#support`);
+}
+
+
+/** Looks up everything needed for the reply email, then sends it after the response has gone out. */
+async function queueReplyEmail(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  m: { learnerId: string; courseId: string; lessonId: string | null; body: string },
+) {
+  try {
+    const since = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+    let recent = supabase
+      .from("lesson_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("course_id", m.courseId)
+      .eq("learner_id", m.learnerId)
+      .neq("author_role", "learner")
+      .gte("created_at", since);
+    recent = m.lessonId ? recent.eq("lesson_id", m.lessonId) : recent.is("lesson_id", null);
+    const [{ count }, { data: learner }, { data: course }, lessonRes] = await Promise.all([
+      recent,
+      supabase.from("profiles").select("email, full_name, email_notifications").eq("id", m.learnerId).maybeSingle(),
+      supabase.from("courses").select("slug, title").eq("id", m.courseId).maybeSingle(),
+      m.lessonId ? supabase.from("lessons").select("title").eq("id", m.lessonId).maybeSingle() : Promise.resolve({ data: null }),
+    ]);
+    if ((count ?? 0) > 1) return; // already emailed about this conversation recently
+    const l = learner as { email: string | null; full_name: string | null; email_notifications: boolean } | null;
+    const c = course as { slug: string; title: string } | null;
+    if (!l?.email || !l.email_notifications || !c) return;
+    const lessonTitle = (lessonRes.data as { title: string } | null)?.title;
+    const href = siteUrl(`/learn/courses/${c.slug}${m.lessonId ? `/lessons/${m.lessonId}` : ""}#support`);
+    const first = l.full_name?.split(" ")[0];
+    const mail = notificationEmail({
+      heading: `${first ? `${first}, your` : "Your"} tutor replied${lessonTitle ? ` in “${lessonTitle}”` : ""}`,
+      quote: m.body.length > 600 ? `${m.body.slice(0, 600)}…` : m.body,
+      buttonLabel: "Read and reply",
+      href,
+    });
+    const to = l.email;
+    after(() => sendEmail({ to, subject: `Your tutor replied · ${c.title}`, ...mail }));
+  } catch (e) {
+    console.error("reply email skipped", e instanceof Error ? e.message : e);
+  }
+}
+
+// ---------- notes, notifications, calendar ----------
+export async function saveNote(lessonId: string, body: string): Promise<{ ok: boolean }> {
+  const profile = await requireRole(["learner", "tutor", "admin"]);
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("lesson_notes")
+    .upsert({ user_id: profile.id, lesson_id: lessonId, body: body.slice(0, 20000), updated_at: new Date().toISOString() }, { onConflict: "user_id,lesson_id" });
+  return { ok: !error };
+}
+
+export async function markNotificationsRead(formData: FormData) {
+  const profile = await requireRole(["learner", "tutor", "admin"]);
+  const supabase = await createClient();
+  const id = str(formData, "id");
+  let q = supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", profile.id).is("read_at", null);
+  if (id) q = q.eq("id", id);
+  await q;
+  revalidatePath("/learn", "layout");
+  revalidatePath("/tutor", "layout");
+  const next = str(formData, "next");
+  redirect(/^\/(learn|tutor|admin)(\/|$)/.test(next) && !next.includes("//") ? next : "/learn/notifications");
+}
+
+export async function resetCalendarToken() {
+  const profile = await requireRole(["learner", "tutor", "admin"]);
+  const supabase = await createClient();
+  await supabase.from("calendar_tokens").upsert({ user_id: profile.id, token: crypto.randomUUID() }, { onConflict: "user_id" });
+  revalidatePath("/learn/profile");
+  redirect("/learn/profile?ok=" + encodeURIComponent("Calendar link replaced. Subscribe again with the new link."));
 }

@@ -74,7 +74,7 @@ export function RichText({ text, size = "lg" }: { text: string; size?: "lg" | "b
       }
       const [head, ...body] = rows;
       blocks.push(
-        <div key={key++} className="mt-4 overflow-x-auto rounded-xl border border-stone-200 bg-white">
+        <div key={key++} className="mt-4 overflow-x-auto rounded-xl border border-stone-200 bg-white" role="region" aria-label="Table" tabIndex={0}>
           <table className="min-w-full divide-y divide-stone-200 text-left text-base">
             <thead className="bg-orange-50">
               <tr>
