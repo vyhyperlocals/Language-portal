@@ -4,9 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 import { Flash } from "@/components/Flash";
 import { SubmitButton } from "@/components/SubmitButton";
 import { LessonFields } from "@/components/LessonForm";
+import { QuizEditor } from "@/components/QuizEditor";
 import { LEVELS, LEVEL_LABELS, SEGMENTS } from "@/config/site";
 import { addLesson, deleteCourse, deleteLesson, updateCourse, updateLesson } from "../../actions";
-import type { Course, Lesson } from "@/lib/types";
+import type { Course, Lesson, QuizQuestion } from "@/lib/types";
 
 export default async function EditCoursePage({
   params,
@@ -23,6 +24,11 @@ export default async function EditCoursePage({
   const course = data as Course;
   const { data: lessonData } = await supabase.from("lessons").select("*").eq("course_id", id).order("position");
   const lessons = (lessonData ?? []) as Lesson[];
+  const { data: quizData } = lessons.length
+    ? await supabase.from("quiz_questions").select("*").in("lesson_id", lessons.map((l) => l.id)).order("position")
+    : { data: [] as QuizQuestion[] };
+  const quizByLesson = new Map<string, QuizQuestion[]>();
+  for (const q of (quizData ?? []) as QuizQuestion[]) quizByLesson.set(q.lesson_id, [...(quizByLesson.get(q.lesson_id) ?? []), q]);
 
   return (
     <div className="space-y-8">
@@ -80,6 +86,10 @@ export default async function EditCoursePage({
           <label className="label">Price in US dollars (0 = free)</label>
           <input name="price_usd" type="number" min={0} defaultValue={course.price_usd} className="input" />
         </div>
+        <label className="flex items-center gap-2 text-sm text-stone-800 sm:col-span-2">
+          <input type="checkbox" name="price_on_request" defaultChecked={course.price_on_request} className="h-4 w-4 accent-orange-600" />
+          Show &ldquo;Price on request&rdquo; instead of a price (the prices above are then ignored)
+        </label>
         <div>
           <label className="label">Status</label>
           <select name="status" defaultValue={course.status} className="input">
@@ -118,6 +128,7 @@ export default async function EditCoursePage({
                   <input type="hidden" name="course_id" value={course.id} />
                   <SubmitButton className="btn-danger" pendingText="Deleting…">Delete lesson</SubmitButton>
                 </form>
+                <QuizEditor courseId={course.id} lessonId={l.id} questions={quizByLesson.get(l.id) ?? []} />
               </details>
             </li>
           ))}

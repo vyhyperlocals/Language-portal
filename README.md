@@ -12,8 +12,9 @@ Cloudflare Workers (via OpenNext) · GitHub · custom domain on Cloudflare DNS. 
 | --- | --- |
 | Public site | Expert-led home page, expert profiles (list and detail), course catalog, course detail with syllabus, free previews and tutors, free-demo / seat-request form (saved as leads), sitemap and robots.txt |
 | Login | Google sign-in only. Everyone starts as a learner; admins promote tutors |
+| Course content | Lessons with video (YouTube, Vimeo or .mp4), audio, transcript, downloads and rich text (tables, callouts), quizzes with explanations and follow-up questions, a private support chat per lesson and per course, "price on request" courses |
 | Learner dashboard | My courses with progress, lessons (text, Devanagari, embedded video), mark complete, upcoming live classes with join links in the learner's own time zone, class recordings, profile |
-| Tutor portal | Own cohorts, learner roster with progress, schedule live classes (Zoom / Meet link), attach recording links and notes |
+| Tutor portal | Student questions inbox (private chat threads, those waiting for a reply first), own cohorts, learner roster with progress, schedule live classes (Zoom / Meet link), attach recording links and notes |
 | Admin dashboard | Overview, users and roles, expert profiles (create, edit, publish), courses and lessons (create, edit, publish), cohorts (assign tutor), manual enrollment, leads |
 
 Not built yet (by design, see the blueprint): online payments, in-app speaking recordings, quizzes with auto-grading,
@@ -32,8 +33,8 @@ email / WhatsApp reminders, embedded video classroom.
 ### 1. Supabase
 
 1. Create a project at supabase.com. Choose a region close to your learners (Mumbai if mostly India).
-2. SQL editor: run the files in `supabase/migrations` in order (`20261219000000_init.sql`, then `20261220120000_expert_profiles.sql`),
-   then optionally `supabase/seed.sql` (sample courses).
+2. SQL editor: run the files in `supabase/migrations` in order (`20261219000000_init.sql`, `20261220120000_expert_profiles.sql`, `20261220210000_learning_features.sql`, `20261220211500_enroll_free_price_on_request.sql`),
+   then optionally `supabase/seed_professional_hindi.sql` (the flagship advanced sample course, 12 lessons and 30 quiz questions) or `supabase/seed.sql` (three small starter courses).
    (Or use the Supabase CLI: `supabase link` then `supabase db push`.)
 3. Project Settings > API: copy the project URL and the anon / publishable key.
 
