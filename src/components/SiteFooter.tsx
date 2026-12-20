@@ -4,6 +4,7 @@ import { Icon } from "./Icon";
 import { BackToTop } from "./BackToTop";
 import { Reveal } from "./motion/Reveal";
 import { Skyline } from "./HeroArt";
+import { DevanagariField } from "./canvas/DevanagariField";
 import { site } from "@/config/site";
 
 const columns = [
@@ -30,6 +31,7 @@ const columns = [
 export function SiteFooter() {
   return (
     <footer className="relative mt-24 overflow-hidden bg-navy-950 text-navy-100 print:hidden">
+      <DevanagariField variant="dark" mode="dust" />
       {/* Call to action band */}
       <div className="relative border-b border-white/10 bg-gradient-to-r from-navy-800 via-navy-900 to-navy-800">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-10">

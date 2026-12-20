@@ -9,6 +9,8 @@ import { TiltCard } from "@/components/motion/TiltCard";
 import { Parallax } from "@/components/motion/Parallax";
 import { CountUp } from "@/components/motion/CountUp";
 import { Marquee } from "@/components/motion/Marquee";
+import { DevanagariField } from "@/components/canvas/DevanagariField";
+import { TraceBoard } from "@/components/canvas/TraceBoard";
 import { getCoreCourse } from "@/lib/courses";
 
 // Experts come from the database, so render on every request.
@@ -181,6 +183,7 @@ export default async function HomePage() {
     <>
       {/* Hero */}
       <section className="hero-bg relative overflow-hidden">
+        <DevanagariField variant="light" density={0.8} />
         <span className="anim-drift pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-orange-300/25 blur-3xl" aria-hidden="true" />
         <span className="anim-drift pointer-events-none absolute -left-24 top-1/2 h-72 w-72 rounded-full bg-navy-200/30 blur-3xl [animation-delay:-6s]" aria-hidden="true" />
         <Parallax speed={0.06} className="pointer-events-none absolute -left-4 bottom-0">
@@ -320,6 +323,29 @@ export default async function HomePage() {
             </div>
             </Reveal>
           ))}
+        </div>
+      </section>
+
+      {/* Try it: trace a letter on a canvas */}
+      <section id="try-hindi" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-20">
+        <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+          <Reveal variant="left">
+            <p className="eyebrow">Try it now</p>
+            <h2 className="section-title mt-2">Write your first Hindi letters</h2>
+            <p className="section-lead">
+              Devanagari looks hard until you pick up a pen. Pick a letter, follow the dotted outline and see how
+              it is built. It takes a minute.
+            </p>
+            <ul className="mt-6 space-y-2 text-stone-700">
+              <li className="flex gap-3"><Icon name="check" className="mt-1 h-4 w-4 shrink-0 text-orange-700" />Read how each sound is made, in plain English.</li>
+              <li className="flex gap-3"><Icon name="check" className="mt-1 h-4 w-4 shrink-0 text-orange-700" />Works with a mouse, a finger or a stylus.</li>
+              <li className="flex gap-3"><Icon name="check" className="mt-1 h-4 w-4 shrink-0 text-orange-700" />Beginner courses teach the whole script from lesson one.</li>
+            </ul>
+            <Link href="/demo" className="btn-primary mt-8 px-6 py-3 text-base">Learn the full script in a free demo</Link>
+          </Reveal>
+          <Reveal variant="right">
+            <TraceBoard />
+          </Reveal>
         </div>
       </section>
 
@@ -481,6 +507,7 @@ export default async function HomePage() {
       <section id="contact" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-20">
         <Reveal variant="scale">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-800 to-navy-950 px-8 py-12 text-white ring-2 ring-orange-400/60">
+          <DevanagariField variant="dark" />
           <span
             className="hindi pointer-events-none absolute -bottom-12 right-4 select-none text-[14rem] font-bold leading-none text-orange-300/10"
             aria-hidden="true"

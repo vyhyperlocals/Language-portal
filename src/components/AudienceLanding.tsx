@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { Reveal } from "@/components/motion/Reveal";
+import { DevanagariField } from "@/components/canvas/DevanagariField";
 import { formatHours } from "@/lib/format";
 import { getCoreCourse } from "@/lib/courses";
 import { LEVEL_LABELS, site } from "@/config/site";
@@ -14,8 +15,9 @@ export async function AudienceLanding({ a }: { a: Audience }) {
   return (
     <>
       {/* Hero */}
-      <section className="hero-bg">
-        <div className="anim-fade-up mx-auto max-w-6xl px-4 py-14 md:py-20">
+      <section className="hero-bg relative overflow-hidden">
+        <DevanagariField variant="light" density={0.8} />
+        <div className="anim-fade-up relative mx-auto max-w-6xl px-4 py-14 md:py-20">
           <p className="eyebrow">{a.eyebrow}</p>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-tight tracking-tight text-navy-900 sm:text-5xl">
             {a.headline}
