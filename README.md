@@ -1,20 +1,20 @@
-# Hindi Academy platform
+# Hindi Universe platform
 
 Public website plus a login portal for **learners**, **tutors** and **admins**, with live classes and recordings.
-(The brand name is a placeholder: change it in `src/config/site.ts`.)
+(The brand name and main copy live in `src/config/site.ts`.)
 
 **Stack:** Next.js 15 (App Router, TypeScript, Tailwind) · Supabase (Postgres, Auth with Google, row level security) ·
-Cloudflare Workers (via OpenNext) · GitHub · domain at GoDaddy. Payments come later.
+Cloudflare Workers (via OpenNext) · GitHub · custom domain on Cloudflare DNS. Payments come later.
 
 ## What works today
 
 | Area | Features |
 | --- | --- |
-| Public site | Home, course catalog, course detail with syllabus and free previews, free-demo / seat-request form (saved as leads) |
+| Public site | Expert-led home page, expert profiles (list and detail), course catalog, course detail with syllabus, free previews and tutors, free-demo / seat-request form (saved as leads), sitemap and robots.txt |
 | Login | Google sign-in only. Everyone starts as a learner; admins promote tutors |
 | Learner dashboard | My courses with progress, lessons (text, Devanagari, embedded video), mark complete, upcoming live classes with join links in the learner's own time zone, class recordings, profile |
 | Tutor portal | Own cohorts, learner roster with progress, schedule live classes (Zoom / Meet link), attach recording links and notes |
-| Admin dashboard | Overview, users and roles, courses and lessons (create, edit, publish), cohorts (assign tutor), manual enrollment, leads |
+| Admin dashboard | Overview, users and roles, expert profiles (create, edit, publish), courses and lessons (create, edit, publish), cohorts (assign tutor), manual enrollment, leads |
 
 Not built yet (by design, see the blueprint): online payments, in-app speaking recordings, quizzes with auto-grading,
 email / WhatsApp reminders, embedded video classroom.
@@ -32,7 +32,8 @@ email / WhatsApp reminders, embedded video classroom.
 ### 1. Supabase
 
 1. Create a project at supabase.com. Choose a region close to your learners (Mumbai if mostly India).
-2. SQL editor: run `supabase/migrations/20261219000000_init.sql`, then `supabase/seed.sql` (sample courses).
+2. SQL editor: run the files in `supabase/migrations` in order (`20261219000000_init.sql`, then `20261220120000_expert_profiles.sql`),
+   then optionally `supabase/seed.sql` (sample courses).
    (Or use the Supabase CLI: `supabase link` then `supabase db push`.)
 3. Project Settings > API: copy the project URL and the anon / publishable key.
 
@@ -70,19 +71,28 @@ After that, make tutors from **Admin > Users and roles** (they must sign in with
    - Deploy command: `npx wrangler deploy`
    - **Build variables** (not only runtime): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`.
      `NEXT_PUBLIC_*` values are inlined at build time.
+   The Worker name in `wrangler.jsonc` (`language-portal`) must match the Worker's name in Cloudflare, or the deploy fails.
 3. Or deploy from your machine: `npm run deploy` (after `npx wrangler login`).
 4. Local preview in the Workers runtime: `npm run preview`.
 
-### 6. Domain (GoDaddy)
+### 6. Domain
 
 Workers custom domains need the domain's DNS to be on Cloudflare. Add the domain to Cloudflare (Add a site), then in
-GoDaddy change the domain's **nameservers** to the two Cloudflare gives you. Then Worker > Settings > Domains & Routes >
-Add custom domain. You keep owning and renewing the domain at GoDaddy.
+your registrar change the domain's **nameservers** to the two Cloudflare gives you. Then Worker > Settings > Domains & Routes >
+Add custom domain. You keep owning and renewing the domain at your registrar.
+
+### 7. Add your experts
+
+The website promises learners expert tutors, so publish real profiles before launch. Each tutor signs in with Google once;
+then in **Admin > Experts** create the profile (name, headline, about, credentials, photo link), optionally link it to the
+tutor's account so their open cohorts show on their page, and set the status to Published. Only add credentials that are
+true and can be verified: visitors read them on the public page. Until at least one profile is published, the home page
+hides the experts section and `/experts` shows a short "profiles are being added" message.
 
 ## Project layout
 
 ```
-src/app/(site)      public pages (home, courses, demo)
+src/app/(site)      public pages (home, experts, courses, demo)
 src/app/login       Google sign-in
 src/app/learn       learner dashboard and course player
 src/app/tutor       tutor portal

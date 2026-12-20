@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { submitLead, type LeadState } from "@/app/(site)/demo/actions";
 import { SubmitButton } from "./SubmitButton";
@@ -7,7 +8,7 @@ import { SEGMENTS } from "@/config/site";
 
 const initial: LeadState = { ok: false, message: "" };
 
-export function DemoForm({ interest }: { interest?: string }) {
+export function DemoForm({ interest, kind = "demo" }: { interest?: string; kind?: "demo" | "enroll" }) {
   const [state, action] = useActionState(submitLead, initial);
 
   if (state.ok) {
@@ -20,6 +21,7 @@ export function DemoForm({ interest }: { interest?: string }) {
 
   return (
     <form action={action} className="card space-y-4">
+      <input type="hidden" name="kind" value={kind} />
       {state.message && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200">
           {state.message}
@@ -53,7 +55,7 @@ export function DemoForm({ interest }: { interest?: string }) {
         </select>
       </div>
       <div>
-        <label htmlFor="interest" className="label">Course of interest (optional)</label>
+        <label htmlFor="interest" className="label">Course or tutor of interest (optional)</label>
         <input id="interest" name="interest" maxLength={200} defaultValue={interest} className="input" />
       </div>
       <div>
@@ -68,6 +70,10 @@ export function DemoForm({ interest }: { interest?: string }) {
       <SubmitButton pendingText="Sending…" className="btn-primary w-full sm:w-auto">
         Request my free demo class
       </SubmitButton>
+      <p className="text-xs text-stone-500">
+        We use your details only to contact you about classes. See our{" "}
+        <Link href="/privacy" className="underline hover:text-stone-900">Privacy Policy</Link>.
+      </p>
     </form>
   );
 }

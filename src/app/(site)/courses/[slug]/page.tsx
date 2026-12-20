@@ -6,9 +6,11 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getProfile } from "@/lib/auth";
 import { formatDate, formatPrice } from "@/lib/format";
 import { LEVEL_LABELS } from "@/config/site";
+import { getExpertsByProfileIds } from "@/lib/experts";
+import { ExpertAvatar } from "@/components/ExpertAvatar";
 import { SubmitButton } from "@/components/SubmitButton";
 import { enrollFree } from "@/app/learn/actions";
-import type { Cohort, Course, SyllabusItem } from "@/lib/types";
+import type { Cohort, Course, ExpertProfile, SyllabusItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -21,11 +23,15 @@ async function load(slug: string) {
     supabase.from("course_syllabus").select("*").eq("course_id", course.id).order("position"),
     supabase.from("cohorts").select("*").eq("course_id", course.id).eq("status", "open").order("starts_on"),
   ]);
+  const openCohorts = (cohorts ?? []) as Cohort[];
+  const tutorIds = [...new Set(openCohorts.map((c) => c.tutor_id).filter((id): id is string => Boolean(id)))];
+  const experts: ExpertProfile[] = await getExpertsByProfileIds(tutorIds);
   return {
     supabase,
     course: course as Course,
     syllabus: (syllabus ?? []) as SyllabusItem[],
-    cohorts: (cohorts ?? []) as Cohort[],
+    cohorts: openCohorts,
+    experts,
   };
 }
 
@@ -40,7 +46,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const data = await load(slug);
   if (!data) notFound();
-  const { supabase, course, syllabus, cohorts } = data;
+  const { supabase, course, syllabus, cohorts, experts } = data;
 
   const profile = await getProfile();
   let enrolled = false;
@@ -70,6 +76,28 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
           <h1 className="mt-3 text-4xl font-extrabold text-stone-900">{course.title}</h1>
           {course.subtitle && <p className="mt-2 text-lg text-stone-600">{course.subtitle}</p>}
           {course.description && <p className="mt-6 whitespace-pre-line text-stone-700">{course.description}</p>}
+
+          {experts.length > 0 && (
+            <section className="mt-10">
+              <h2 className="text-2xl font-bold text-stone-900">Your expert {experts.length > 1 ? "tutors" : "tutor"}</h2>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {experts.map((e) => (
+                  <li key={e.id}>
+                    <Link
+                      href={`/experts/${e.slug}`}
+                      className="card flex items-center gap-4 transition hover:border-orange-300 hover:shadow-md"
+                    >
+                      <ExpertAvatar name={e.full_name} url={e.photo_url} size="md" />
+                      <span className="min-w-0">
+                        <span className="block font-semibold text-stone-900">{e.full_name}</span>
+                        {e.headline && <span className="block text-sm text-stone-600">{e.headline}</span>}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <h2 className="mt-10 text-2xl font-bold text-stone-900">Syllabus</h2>
           {syllabus.length === 0 ? (

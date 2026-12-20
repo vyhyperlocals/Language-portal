@@ -86,3 +86,19 @@ export interface Lead {
   status: "new" | "contacted" | "converted" | "closed";
   created_at: string;
 }
+
+export interface ExpertProfile {
+  id: string;
+  profile_id: string | null;
+  slug: string;
+  full_name: string;
+  headline: string | null;
+  bio: string | null;
+  credentials: string[];
+  specialties: string[];
+  languages: string[];
+  experience_years: number | null;
+  photo_url: string | null;
+  is_published: boolean;
+  position: number;
+}

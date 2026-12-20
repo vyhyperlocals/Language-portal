@@ -12,6 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       nav={[
         { href: "/admin", label: "Overview" },
         { href: "/admin/users", label: "Users and roles" },
+        { href: "/admin/experts", label: "Experts" },
         { href: "/admin/courses", label: "Courses" },
         { href: "/admin/cohorts", label: "Cohorts" },
         { href: "/admin/enrollments", label: "Enrollments" },

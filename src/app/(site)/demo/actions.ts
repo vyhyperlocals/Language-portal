@@ -25,7 +25,7 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
   const { error } = await createPublicClient()
     .from("leads")
     .insert({
-      kind: optional(formData, "interest") ? "enroll" : "demo",
+      kind: str(formData, "kind") === "enroll" ? "enroll" : "demo",
       full_name,
       email,
       whatsapp: optional(formData, "whatsapp"),

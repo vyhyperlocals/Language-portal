@@ -3,10 +3,10 @@ import { AuthNav } from "./AuthNav";
 import { site } from "@/config/site";
 
 const links = [
-  { href: "/courses", label: "Courses" },
-  { href: "/#who-its-for", label: "Who it's for" },
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/experts", label: "Experts", short: "Experts" },
+  { href: "/courses", label: "Courses", short: "Courses" },
+  { href: "/#path", label: "Learning path", short: "Path" },
+  { href: "/#faq", label: "FAQ", short: "FAQ" },
 ];
 
 export function SiteHeader() {
@@ -14,12 +14,15 @@ export function SiteHeader() {
     <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Link href="/" className="flex items-center gap-2 text-lg font-bold text-stone-900">
-          <span className="hindi flex h-8 w-8 items-center justify-center rounded-lg bg-orange-600 text-base text-white">
+          <span
+            className="hindi flex h-9 w-9 items-center justify-center rounded-lg bg-orange-700 text-lg leading-none text-white"
+            aria-hidden="true"
+          >
             हि
           </span>
           {site.name}
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-6 text-sm font-medium text-stone-700 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-7 text-sm font-medium text-stone-700 md:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="hover:text-orange-700">
               {l.label}
@@ -33,10 +36,13 @@ export function SiteHeader() {
           <AuthNav />
         </div>
       </div>
-      <nav aria-label="Main mobile" className="flex gap-5 overflow-x-auto px-4 pb-2 text-sm font-medium text-stone-700 md:hidden">
+      <nav
+        aria-label="Main mobile"
+        className="flex gap-4 overflow-x-auto px-4 pb-2.5 text-sm font-medium text-stone-700 md:hidden"
+      >
         {links.map((l) => (
           <Link key={l.href} href={l.href} className="whitespace-nowrap hover:text-orange-700">
-            {l.label}
+            {l.short}
           </Link>
         ))}
         <Link href="/demo" className="whitespace-nowrap font-semibold text-orange-700">
