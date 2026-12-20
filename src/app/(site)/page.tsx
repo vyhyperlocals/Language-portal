@@ -59,16 +59,18 @@ const notFit = [
   "You never want to attend a live lesson.",
 ];
 
-const audiences: { icon: IconName; title: string; body: string }[] = [
+const audiences: { icon: IconName; title: string; body: string; href?: string }[] = [
   {
     icon: "landmark",
     title: "Diplomats and embassy staff",
     body: "Formal register, protocol vocabulary and confident speaking for official settings.",
+    href: "/diplomats",
   },
   {
     icon: "briefcase",
     title: "Business leaders and professionals",
     body: "Hindi for meetings, negotiations and building relationships with colleagues, clients and partners in India.",
+    href: "/business",
   },
   {
     icon: "home",
@@ -358,6 +360,11 @@ export default async function HomePage() {
               </span>
               <h3 className="mt-4 font-display text-lg font-bold text-navy-900">{a.title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-stone-600">{a.body}</p>
+              {a.href && (
+                <Link href={a.href} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 hover:underline">
+                  See the syllabus <Icon name="arrow" className="h-4 w-4" />
+                </Link>
+              )}
             </div>
           ))}
         </div>

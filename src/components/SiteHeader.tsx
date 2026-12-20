@@ -14,7 +14,7 @@ const links = [
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-orange-200 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-orange-200 bg-white/90 backdrop-blur print:hidden">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Link href="/" className="flex items-center gap-2.5 font-display text-lg font-bold text-navy-900">
           <BrandMark />

@@ -6,6 +6,8 @@ export const site = {
     "Personal Hindi tuition from an experienced academic: a Ph.D. and former university Assistant Professor. Lessons tailored to your goals, a structured curriculum from basics to advanced, practical conversation and cultural insight. Specially for embassies, diplomats and business leaders.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "",
+  // The flagship programme that the audience landing pages point to.
+  coreCourseSlug: "professional-hindi-diplomacy-and-business",
   phone: { display: "97182 05335", href: "tel:+919718205335", intl: "+919718205335" },
   address: {
     street: "BK Dutt Colony, Lodhi Road",

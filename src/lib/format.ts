@@ -82,3 +82,9 @@ export function toEmbedUrl(value: string | null): string | null {
 }
 
 export const isDirectVideo = (url: string) => /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
+
+/** 360 -> "6 h", 90 -> "1.5 h", 45 -> "45 min". */
+export function formatHours(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  return `${(minutes / 60).toFixed(1).replace(/\.0$/, "")} h`;
+}

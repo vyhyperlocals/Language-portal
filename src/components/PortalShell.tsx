@@ -23,7 +23,7 @@ export function PortalShell({
 
   return (
     <div className="min-h-screen bg-stone-50">
-      <header className="border-b border-stone-200 bg-white">
+      <header className="border-b border-stone-200 bg-white print:hidden">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
           <Link href="/" className="flex items-center gap-2 font-bold text-stone-900">
             <BrandMark className="h-8 w-8 text-base" />
@@ -42,7 +42,7 @@ export function PortalShell({
         </div>
       </header>
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 md:grid-cols-[220px_1fr]">
-        <aside className="space-y-6 md:sticky md:top-6 md:self-start">
+        <aside className="space-y-6 md:sticky md:top-6 md:self-start print:hidden">
           <PortalNav items={nav} />
           {switchLinks.length > 1 && (
             <div className="hidden md:block">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DemoForm } from "@/components/DemoForm";
 import { Icon } from "@/components/Icon";
-import { site } from "@/config/site";
+import { SEGMENTS, site } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Book a free demo class",
@@ -17,9 +17,10 @@ const next = [
 export default async function DemoPage({
   searchParams,
 }: {
-  searchParams: Promise<{ course?: string; expert?: string }>;
+  searchParams: Promise<{ course?: string; expert?: string; segment?: string }>;
 }) {
-  const { course, expert } = await searchParams;
+  const { course, expert, segment } = await searchParams;
+  const segmentValue = SEGMENTS.find((s) => s.value === segment)?.value;
   const cleanExpert = expert?.slice(0, 120);
   const interest = course ?? (cleanExpert ? `Free demo with ${cleanExpert}` : undefined);
 
@@ -61,7 +62,7 @@ export default async function DemoPage({
         </ul>
       </div>
       <div>
-        <DemoForm interest={interest} kind={course ? "enroll" : "demo"} />
+        <DemoForm interest={interest} kind={course ? "enroll" : "demo"} segment={segmentValue} />
       </div>
     </div>
   );

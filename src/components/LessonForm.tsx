@@ -18,6 +18,10 @@ export function LessonFields({ lesson }: { lesson?: Lesson }) {
         </select>
       </div>
       <div className="sm:col-span-3">
+        <label className="label">Module (optional, lessons with the same module are grouped on the course page)</label>
+        <input name="module" defaultValue={lesson?.module ?? ""} maxLength={120} className="input" placeholder="Module 1 · Formal register" />
+      </div>
+      <div className="sm:col-span-3">
         <label className="label">Content (Devanagari is supported). Use ## for headings, | tables |, &gt; for callouts and **bold**</label>
         <textarea name="content" rows={10} defaultValue={lesson?.content ?? ""} className="input hindi" />
       </div>

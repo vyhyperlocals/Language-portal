@@ -33,7 +33,7 @@ email / WhatsApp reminders, embedded video classroom.
 ### 1. Supabase
 
 1. Create a project at supabase.com. Choose a region close to your learners (Mumbai if mostly India).
-2. SQL editor: run the files in `supabase/migrations` in order (`20261219000000_init.sql`, `20261220120000_expert_profiles.sql`, `20261220210000_learning_features.sql`, `20261220211500_enroll_free_price_on_request.sql`),
+2. SQL editor: run the files in `supabase/migrations` in order (`20261219000000_init.sql`, `20261220120000_expert_profiles.sql`, `20261220210000_learning_features.sql`, `20261220211500_enroll_free_price_on_request.sql`, `20261220230000_course_page_features.sql`),
    then optionally `supabase/seed_professional_hindi.sql` (the flagship advanced sample course, 12 lessons and 30 quiz questions) or `supabase/seed.sql` (three small starter courses).
    (Or use the Supabase CLI: `supabase link` then `supabase db push`.)
 3. Project Settings > API: copy the project URL and the anon / publishable key.
@@ -93,7 +93,7 @@ hides the experts section and `/experts` shows a short "profiles are being added
 ## Project layout
 
 ```
-src/app/(site)      public pages (home, experts, courses, demo)
+src/app/(site)      public pages (home, diplomats, business, experts, courses, demo)
 src/app/login       Google sign-in
 src/app/learn       learner dashboard and course player
 src/app/tutor       tutor portal

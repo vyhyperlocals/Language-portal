@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getProfile } from "@/lib/auth";
-import { formatDate, formatPrice } from "@/lib/format";
-import { LEVEL_LABELS, site } from "@/config/site";
+import { formatDate, formatHours, formatPrice } from "@/lib/format";
+import { LEVEL_LABELS, SEGMENTS, site } from "@/config/site";
 import { getExpertsByProfileIds } from "@/lib/experts";
 import { ExpertAvatar } from "@/components/ExpertAvatar";
+import { Flash } from "@/components/Flash";
+import { Icon } from "@/components/Icon";
+import { RichText } from "@/components/RichText";
+import { SyllabusAccordion } from "@/components/SyllabusAccordion";
+import { requestSyllabus } from "@/app/(site)/courses/actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { enrollFree } from "@/app/learn/actions";
 import type { Cohort, Course, ExpertProfile, SyllabusItem } from "@/lib/types";
@@ -42,8 +48,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: data.course.title, description: data.course.subtitle ?? undefined };
 }
 
-export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function CoursePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
   const { slug } = await params;
+  const { error } = await searchParams;
   const data = await load(slug);
   if (!data) notFound();
   const { supabase, course, syllabus, cohorts, experts } = data;
@@ -61,6 +74,9 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
     enrolled = Boolean(row);
   }
   const isFree = !course.price_on_request && course.price_inr === 0 && course.price_usd === 0;
+  const totalMinutes = syllabus.reduce((sum, l) => sum + (l.duration_min ?? 0), 0);
+  const hasSyllabusAccess = Boolean((await cookies()).get("syllabus_ok"));
+  const hasLivePackage = Boolean(course.live_sessions_included || course.live_package_note);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -75,7 +91,28 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
           </div>
           <h1 className="mt-3 font-display text-4xl font-bold text-navy-900">{course.title}</h1>
           {course.subtitle && <p className="mt-2 text-lg text-stone-600">{course.subtitle}</p>}
-          {course.description && <p className="mt-6 whitespace-pre-line text-stone-700">{course.description}</p>}
+          <Flash error={error} />
+          {course.description && (
+            <div className="mt-6">
+              <RichText text={course.description} size="base" />
+            </div>
+          )}
+
+          {course.outcomes.length > 0 && (
+            <section className="mt-10" aria-labelledby="outcomes-heading">
+              <h2 id="outcomes-heading" className="font-display text-2xl font-bold text-navy-900">What you will learn</h2>
+              <ul className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                {course.outcomes.map((o) => (
+                  <li key={o} className="flex gap-3 text-stone-800">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-900 text-orange-300">
+                      <Icon name="check" className="h-3.5 w-3.5" />
+                    </span>
+                    {o}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {experts.length > 0 && (
             <section className="mt-10">
@@ -99,26 +136,69 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             </section>
           )}
 
-          <h2 className="mt-10 font-display text-2xl font-bold text-navy-900">Syllabus</h2>
-          {syllabus.length === 0 ? (
-            <p className="mt-3 text-sm text-stone-600">The syllabus will be published soon.</p>
-          ) : (
-            <ol className="mt-4 divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
-              {syllabus.map((l, i) => (
-                <li key={l.id} className="flex items-center gap-3 px-4 py-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-stone-100 text-xs font-semibold text-stone-700">
-                    {i + 1}
-                  </span>
-                  <span className="hindi flex-1 text-sm text-stone-900">{l.title}</span>
-                  {l.is_preview && <span className="badge">Free preview</span>}
-                  {l.has_quiz && <span className="badge-muted">Quiz</span>}
-                  {l.has_audio && <span className="badge-muted">Audio</span>}
-                  {l.has_video && <span className="badge-muted">Video</span>}
-                  <span className="badge-muted capitalize">{l.kind}</span>
-                  {l.duration_min && <span className="hidden text-xs text-stone-500 sm:inline">{l.duration_min} min</span>}
-                </li>
-              ))}
-            </ol>
+          {hasLivePackage && (
+            <section className="mt-10 rounded-2xl bg-orange-50 p-6 ring-1 ring-orange-200" aria-labelledby="live-heading">
+              <h2 id="live-heading" className="font-display text-2xl font-bold text-navy-900">Live tutoring package</h2>
+              {course.live_sessions_included ? (
+                <p className="mt-2 text-lg text-stone-800">
+                  Includes <strong>{course.live_sessions_included}</strong> live session{course.live_sessions_included === 1 ? "" : "s"} with your tutor
+                  {course.live_session_minutes ? `, ${course.live_session_minutes} minutes each` : ""}.
+                </p>
+              ) : null}
+              {course.live_package_note && <p className="mt-2 whitespace-pre-line text-stone-700">{course.live_package_note}</p>}
+            </section>
+          )}
+
+          <section className="mt-10" aria-labelledby="syllabus-heading">
+            <h2 id="syllabus-heading" className="font-display text-2xl font-bold text-navy-900">Syllabus</h2>
+            {syllabus.length === 0 ? (
+              <p className="mt-3 text-sm text-stone-600">The syllabus will be published soon.</p>
+            ) : (
+              <SyllabusAccordion items={syllabus} />
+            )}
+          </section>
+
+          {syllabus.length > 0 && (
+            <section id="syllabus-download" className="mt-8 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-6">
+              <h2 className="font-display text-xl font-bold text-navy-900">Download the syllabus</h2>
+              {hasSyllabusAccess ? (
+                <>
+                  <p className="mt-1 text-sm text-stone-600">Open the printable syllabus, then print it or save it as a PDF.</p>
+                  <Link href={`/courses/${course.slug}/syllabus`} className="btn-primary mt-4">Open the syllabus</Link>
+                </>
+              ) : (
+                <form action={requestSyllabus} className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <p className="text-sm text-stone-600 sm:col-span-2">
+                    Tell us where to reach you and the syllabus opens straight away. You can print it or save it as a PDF. We use your details only to contact you about classes.
+                  </p>
+                  <input type="hidden" name="slug" value={course.slug} />
+                  <div>
+                    <label htmlFor="sy-name" className="label">Full name</label>
+                    <input id="sy-name" name="full_name" required maxLength={200} autoComplete="name" className="input" />
+                  </div>
+                  <div>
+                    <label htmlFor="sy-email" className="label">Email</label>
+                    <input id="sy-email" name="email" type="email" required maxLength={320} autoComplete="email" className="input" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="sy-segment" className="label">I am a (optional)</label>
+                    <select id="sy-segment" name="segment" className="input" defaultValue="">
+                      <option value="">Select…</option>
+                      {SEGMENTS.map((sg) => (
+                        <option key={sg.value} value={sg.value}>{sg.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="hidden" aria-hidden="true">
+                    <label htmlFor="sy-website">Website</label>
+                    <input id="sy-website" name="website" tabIndex={-1} autoComplete="off" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <SubmitButton pendingText="Opening…" className="btn-primary">Get the syllabus</SubmitButton>
+                  </div>
+                </form>
+              )}
+            </section>
           )}
         </div>
 
@@ -160,6 +240,42 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
                 )}
               </>
             )}
+          </div>
+
+          <div className="card mt-4">
+            <h2 className="font-semibold text-stone-900">At a glance</h2>
+            <dl className="mt-3 space-y-2 text-sm">
+              <div className="flex justify-between gap-4">
+                <dt className="text-stone-600">Level</dt>
+                <dd className="font-medium text-stone-900">{course.level} · {LEVEL_LABELS[course.level]}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-stone-600">Lessons</dt>
+                <dd className="font-medium text-stone-900">{syllabus.length}</dd>
+              </div>
+              {totalMinutes > 0 && (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-stone-600">Lesson material</dt>
+                  <dd className="font-medium text-stone-900">{formatHours(totalMinutes)}</dd>
+                </div>
+              )}
+              {course.live_sessions_included ? (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-stone-600">Live sessions</dt>
+                  <dd className="font-medium text-stone-900">{course.live_sessions_included} included</dd>
+                </div>
+              ) : null}
+              <div className="flex justify-between gap-4">
+                <dt className="text-stone-600">Tutor chat</dt>
+                <dd className="font-medium text-stone-900">Private, per lesson</dd>
+              </div>
+              {course.certificate && (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-stone-600">Certificate</dt>
+                  <dd className="font-medium text-stone-900">Of completion</dd>
+                </div>
+              )}
+            </dl>
           </div>
 
           {cohorts.length > 0 && (
