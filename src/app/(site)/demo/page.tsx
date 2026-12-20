@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DemoForm } from "@/components/DemoForm";
 import { Icon } from "@/components/Icon";
+import { Reveal } from "@/components/motion/Reveal";
 import { SEGMENTS, site } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -41,12 +42,12 @@ export default async function DemoPage({
         <h2 className="mt-8 text-lg font-semibold text-stone-900">What happens next</h2>
         <ol className="mt-4 space-y-4">
           {next.map((t, i) => (
-            <li key={t} className="flex gap-3">
+            <Reveal as="li" key={t} delay={i * 110} variant="left" className="flex gap-3">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-orange-700 text-sm font-bold text-white">
                 {i + 1}
               </span>
               <span className="text-stone-700">{t}</span>
-            </li>
+            </Reveal>
           ))}
         </ol>
         <p className="mt-6 text-sm text-stone-500">No payment is needed for the demo class.</p>

@@ -6,7 +6,8 @@ export function ExpertCard({ expert }: { expert: ExpertProfile }) {
   return (
     <Link
       href={`/experts/${expert.slug}`}
-      className="card group flex flex-col gap-4 transition hover:border-orange-300 hover:shadow-md"
+      data-spotlight
+      className="card card-lift group flex h-full flex-col gap-4"
     >
       <div className="flex items-center gap-4">
         <ExpertAvatar name={expert.full_name} url={expert.photo_url} size="lg" />

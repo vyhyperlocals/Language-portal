@@ -4,9 +4,28 @@ import { getPublishedExperts } from "@/lib/experts";
 import { ExpertCard } from "@/components/ExpertCard";
 import { BookStack, Skyline } from "@/components/HeroArt";
 import { Icon, type IconName } from "@/components/Icon";
+import { Reveal } from "@/components/motion/Reveal";
+import { TiltCard } from "@/components/motion/TiltCard";
+import { Parallax } from "@/components/motion/Parallax";
+import { CountUp } from "@/components/motion/CountUp";
+import { Marquee } from "@/components/motion/Marquee";
+import { getCoreCourse } from "@/lib/courses";
 
 // Experts come from the database, so render on every request.
 export const dynamic = "force-dynamic";
+
+const marqueeWords = [
+  { hindi: "नमस्ते", english: "hello" },
+  { hindi: "धन्यवाद", english: "thank you" },
+  { hindi: "स्वागत", english: "welcome" },
+  { hindi: "सहयोग", english: "cooperation" },
+  { hindi: "साझेदारी", english: "partnership" },
+  { hindi: "विश्वास", english: "trust" },
+  { hindi: "संवाद", english: "dialogue" },
+  { hindi: "सम्मान", english: "respect" },
+  { hindi: "मित्रता", english: "friendship" },
+  { hindi: "शुभकामनाएँ", english: "best wishes" },
+];
 
 const heroPoints = [
   "Personal attention, built around your goals",
@@ -147,35 +166,48 @@ const faqs = [
 ];
 
 export default async function HomePage() {
-  const experts = await getPublishedExperts(3);
+  const [experts, core] = await Promise.all([getPublishedExperts(3), getCoreCourse(site.coreCourseSlug)]);
+  const stats =
+    core && core.stats.lessons > 0
+      ? [
+          { n: core.stats.lessons, suffix: "", label: "Video lessons in our flagship course" },
+          ...(core.stats.modules > 0 ? [{ n: core.stats.modules, suffix: "", label: "Modules, from basics to advanced" }] : []),
+          ...(core.stats.minutes >= 60 ? [{ n: Math.round(core.stats.minutes / 60), suffix: "+", label: "Hours of guided learning" }] : []),
+          ...(core.stats.quizzes > 0 ? [{ n: core.stats.quizzes, suffix: "", label: "Lessons with a quiz and follow-up questions" }] : []),
+        ]
+      : [];
 
   return (
     <>
       {/* Hero */}
       <section className="hero-bg relative overflow-hidden">
-        <Skyline className="pointer-events-none absolute -left-4 bottom-0 h-40 w-[56rem] max-w-none text-orange-700/[0.06]" />
+        <span className="anim-drift pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-orange-300/25 blur-3xl" aria-hidden="true" />
+        <span className="anim-drift pointer-events-none absolute -left-24 top-1/2 h-72 w-72 rounded-full bg-navy-200/30 blur-3xl [animation-delay:-6s]" aria-hidden="true" />
+        <Parallax speed={0.06} className="pointer-events-none absolute -left-4 bottom-0">
+          <Skyline className="h-40 w-[56rem] max-w-none text-orange-700/[0.06]" />
+        </Parallax>
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 lg:grid-cols-[1.2fr_0.8fr] lg:py-20">
           <div>
             <h1>
-              <span className="flex items-center gap-4 font-display text-lg font-semibold uppercase tracking-[0.5em] text-navy-900 sm:text-xl">
+              <span className="anim-fade-up flex items-center gap-4 font-display text-lg font-semibold uppercase tracking-[0.5em] text-navy-900 sm:text-xl">
                 <span className="h-px w-10 bg-orange-400 sm:w-16" aria-hidden="true" />
                 Learn
                 <span className="h-px w-10 bg-orange-400 sm:w-16" aria-hidden="true" />
               </span>
-              <span className="gold-text mt-1 block font-display text-[5.5rem] font-black uppercase leading-[0.95] tracking-tight sm:text-[8rem] lg:text-[9.5rem]">
+              <span className="gold-text gold-shimmer anim-fade-up mt-1 block font-display text-[5.5rem] font-black uppercase leading-[0.95] tracking-tight sm:text-[8rem] lg:text-[9.5rem]">
                 Hindi
               </span>
-              <span className="mt-2 block font-display text-lg font-bold uppercase tracking-[0.14em] text-navy-900 sm:text-2xl">
+              <span style={{ "--d": "0.3s" } as React.CSSProperties} className="anim-fade-up mt-2 block font-display text-lg font-bold uppercase tracking-[0.14em] text-navy-900 sm:text-2xl">
                 from an experienced academic
               </span>
             </h1>
 
-            <p className="gold-ribbon mt-6 inline-block rounded-xl px-6 py-3 text-center font-display text-lg font-semibold text-navy-900 sm:px-10 sm:text-xl">
+            <p style={{ "--d": "0.45s" } as React.CSSProperties} className="anim-fade-up gold-ribbon mt-6 inline-block rounded-xl px-6 py-3 text-center font-display text-lg font-semibold text-navy-900 sm:px-10 sm:text-xl">
               Ph.D. &amp; Former Assistant Professor
               <span className="block">at the University Level</span>
             </p>
 
-            <div className="mt-5 max-w-xl rounded-3xl bg-navy-900 px-6 py-4 text-center text-white ring-2 ring-orange-400/70">
+            <div style={{ "--d": "0.6s" } as React.CSSProperties} className="anim-fade-up mt-5 max-w-xl rounded-3xl bg-navy-900 px-6 py-4 text-center text-white ring-2 ring-orange-400/70">
               <p className="font-display text-sm font-bold uppercase tracking-[0.12em] sm:text-lg">
                 Specially for embassies, diplomats &amp; business leaders
               </p>
@@ -186,7 +218,7 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div style={{ "--d": "0.75s" } as React.CSSProperties} className="anim-fade-up mt-8 flex flex-wrap gap-3">
               <Link href="/demo" className="btn-primary px-6 py-3 text-base">
                 Book a free demo class
               </Link>
@@ -197,7 +229,8 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-800 to-navy-950 p-8 text-white shadow-xl ring-2 ring-orange-400/60">
+          <TiltCard className="anim-fade-in">
+          <div className="anim-float relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-800 to-navy-950 p-8 text-white shadow-xl ring-2 ring-orange-400/60">
             <p className="font-display text-2xl font-medium italic leading-snug text-orange-100 sm:text-3xl">
               Authentic Learning.
               <br />
@@ -215,8 +248,9 @@ export default async function HomePage() {
               Learn Hindi&hellip; open doors to a richer world.
             </p>
           </div>
+          </TiltCard>
         </div>
-        <ul className="relative mx-auto grid max-w-6xl gap-x-6 gap-y-2 px-4 pb-10 text-sm text-stone-700 sm:grid-cols-2 lg:grid-cols-4">
+        <ul style={{ "--d": "0.9s" } as React.CSSProperties} className="anim-fade-up relative mx-auto grid max-w-6xl gap-x-6 gap-y-2 px-4 pb-10 text-sm text-stone-700 sm:grid-cols-2 lg:grid-cols-4">
           {heroPoints.map((p) => (
             <li key={p} className="flex items-start gap-2">
               <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" />
@@ -226,11 +260,33 @@ export default async function HomePage() {
         </ul>
       </section>
 
+      {/* Words that open doors */}
+      <div className="border-y border-orange-200 bg-white py-4" aria-label="Examples of Hindi words you will learn">
+        <Marquee items={marqueeWords} />
+      </div>
+
+      {/* Real numbers from the flagship course */}
+      {stats.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pt-14" aria-label="Flagship course at a glance">
+          <dl className="grid gap-px overflow-hidden rounded-2xl bg-orange-200 shadow-sm ring-1 ring-orange-200 sm:grid-cols-2 lg:grid-cols-4">
+            {stats.map((s) => (
+              <div key={s.label} className="bg-white p-6 text-center">
+                <dd className="font-display text-5xl font-black text-navy-900">
+                  <CountUp to={s.n} suffix={s.suffix} />
+                </dd>
+                <dt className="mt-1 text-sm text-stone-600">{s.label}</dt>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
       {/* Five pillars from the flyer */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-          {pillars.map((p) => (
-            <div key={p.title} className="rounded-2xl border border-orange-200 bg-white p-5 text-center shadow-sm">
+          {pillars.map((p, i) => (
+            <Reveal key={p.title} delay={i * 70} className="h-full">
+            <div data-spotlight className="card-lift h-full rounded-2xl border border-orange-200 bg-white p-5 text-center shadow-sm">
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-orange-400 bg-orange-50 text-orange-700">
                 <Icon name={p.icon} className="h-6 w-6" />
               </span>
@@ -239,6 +295,7 @@ export default async function HomePage() {
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-stone-600">{p.body}</p>
             </div>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -252,14 +309,16 @@ export default async function HomePage() {
           and how people really say it.
         </p>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {whyAcademic.map((w) => (
-            <div key={w.title} className="card">
+          {whyAcademic.map((w, i) => (
+            <Reveal key={w.title} delay={i * 80} className="h-full">
+            <div data-spotlight className="card card-lift h-full">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-orange-700 ring-1 ring-orange-200">
                 <Icon name={w.icon} className="h-5 w-5" />
               </span>
               <h3 className="mt-4 font-display text-lg font-bold text-navy-900">{w.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-stone-600">{w.body}</p>
             </div>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -267,7 +326,8 @@ export default async function HomePage() {
       {/* Is this for you */}
       <section className="mx-auto max-w-6xl px-4 pt-20">
         <div className="grid gap-5 md:grid-cols-2">
-          <div className="rounded-2xl bg-orange-50 p-7 ring-1 ring-orange-200">
+          <Reveal variant="left">
+          <div className="h-full rounded-2xl bg-orange-50 p-7 ring-1 ring-orange-200">
             <h2 className="font-display text-2xl font-bold text-navy-900">This is for you if&hellip;</h2>
             <ul className="mt-5 space-y-3">
               {goodFit.map((t) => (
@@ -280,7 +340,9 @@ export default async function HomePage() {
               ))}
             </ul>
           </div>
-          <div className="rounded-2xl bg-white p-7 ring-1 ring-stone-200">
+          </Reveal>
+          <Reveal variant="right">
+          <div className="h-full rounded-2xl bg-white p-7 ring-1 ring-stone-200">
             <h2 className="font-display text-2xl font-bold text-navy-900">It may not be for you if&hellip;</h2>
             <ul className="mt-5 space-y-3">
               {notFit.map((t) => (
@@ -294,6 +356,7 @@ export default async function HomePage() {
             </ul>
             <p className="mt-6 text-sm text-stone-600">Not sure? A free demo class is the quickest way to find out.</p>
           </div>
+          </Reveal>
         </div>
       </section>
 
@@ -311,8 +374,10 @@ export default async function HomePage() {
             </Link>
           </div>
           <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {experts.map((e) => (
-              <ExpertCard key={e.id} expert={e} />
+            {experts.map((e, i) => (
+              <Reveal key={e.id} delay={i * 90} className="h-full">
+                <ExpertCard expert={e} />
+              </Reveal>
             ))}
           </div>
         </section>
@@ -326,8 +391,9 @@ export default async function HomePage() {
           Four levels based on the international CEFR scale. At each one you will be able to say something new.
         </p>
         <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {LEVEL_PATH.map((l) => (
-            <li key={l.level} className="card flex flex-col">
+          {LEVEL_PATH.map((l, i) => (
+            <Reveal as="li" key={l.level} delay={i * 100} variant="scale" className="h-full">
+            <div data-spotlight className="card card-lift flex h-full flex-col">
               <div className="flex items-baseline justify-between">
                 <span className="font-display text-4xl font-black text-orange-700">{l.level}</span>
                 <span className="text-sm font-medium text-stone-600">{LEVEL_LABELS[l.level]}</span>
@@ -338,7 +404,8 @@ export default async function HomePage() {
                 <p className="mt-1 text-xs text-stone-500">{l.roman}</p>
                 <p className="mt-0.5 text-xs text-stone-600">{l.english}</p>
               </div>
-            </li>
+            </div>
+            </Reveal>
           ))}
         </ol>
         <p className="mt-6">
@@ -354,7 +421,8 @@ export default async function HomePage() {
         <h2 className="section-title mt-2">Different goals, one personal approach</h2>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
           {audiences.map((a, i) => (
-            <div key={a.title} className={`card ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"}`}>
+            <Reveal key={a.title} delay={i * 70} className={`h-full ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"}`}>
+            <div data-spotlight className="card card-lift h-full">
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-orange-700 ring-1 ring-orange-200">
                 <Icon name={a.icon} />
               </span>
@@ -366,6 +434,7 @@ export default async function HomePage() {
                 </Link>
               )}
             </div>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -375,14 +444,16 @@ export default async function HomePage() {
         <p className="eyebrow">How it works</p>
         <h2 className="section-title mt-2">Start with a free demo class</h2>
         <ol className="mt-10 grid gap-5 md:grid-cols-3">
-          {steps.map((s) => (
-            <li key={s.n} className="card">
+          {steps.map((s, i) => (
+            <Reveal as="li" key={s.n} delay={i * 120} className="h-full">
+            <div data-spotlight className="card card-lift h-full">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy-900 text-sm font-bold text-orange-300">
                 {s.n}
               </span>
               <h3 className="mt-4 font-display text-lg font-bold text-navy-900">{s.title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-stone-600">{s.body}</p>
-            </li>
+            </div>
+            </Reveal>
           ))}
         </ol>
       </section>
@@ -408,6 +479,7 @@ export default async function HomePage() {
 
       {/* Contact */}
       <section id="contact" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-20">
+        <Reveal variant="scale">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-800 to-navy-950 px-8 py-12 text-white ring-2 ring-orange-400/60">
           <span
             className="hindi pointer-events-none absolute -bottom-12 right-4 select-none text-[14rem] font-bold leading-none text-orange-300/10"
@@ -455,6 +527,7 @@ export default async function HomePage() {
             </ul>
           </div>
         </div>
+        </Reveal>
       </section>
     </>
   );

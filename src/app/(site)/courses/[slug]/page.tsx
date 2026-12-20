@@ -17,6 +17,7 @@ import { requestSyllabus } from "@/app/(site)/courses/actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { enrollFree } from "@/app/learn/actions";
 import type { Cohort, Course, ExpertProfile, SyllabusItem } from "@/lib/types";
+import { Reveal } from "@/components/motion/Reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -100,6 +101,7 @@ export default async function CoursePage({
 
           {course.outcomes.length > 0 && (
             <section className="mt-10" aria-labelledby="outcomes-heading">
+            <Reveal>
               <h2 id="outcomes-heading" className="font-display text-2xl font-bold text-navy-900">What you will learn</h2>
               <ul className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
                 {course.outcomes.map((o) => (
@@ -111,6 +113,7 @@ export default async function CoursePage({
                   </li>
                 ))}
               </ul>
+            </Reveal>
             </section>
           )}
 
@@ -122,7 +125,8 @@ export default async function CoursePage({
                   <li key={e.id}>
                     <Link
                       href={`/experts/${e.slug}`}
-                      className="card flex items-center gap-4 transition hover:border-orange-300 hover:shadow-md"
+                      data-spotlight
+                      className="card card-lift flex items-center gap-4"
                     >
                       <ExpertAvatar name={e.full_name} url={e.photo_url} size="md" />
                       <span className="min-w-0">
@@ -150,12 +154,14 @@ export default async function CoursePage({
           )}
 
           <section className="mt-10" aria-labelledby="syllabus-heading">
+          <Reveal>
             <h2 id="syllabus-heading" className="font-display text-2xl font-bold text-navy-900">Syllabus</h2>
             {syllabus.length === 0 ? (
               <p className="mt-3 text-sm text-stone-600">The syllabus will be published soon.</p>
             ) : (
               <SyllabusAccordion items={syllabus} />
             )}
+          </Reveal>
           </section>
 
           {syllabus.length > 0 && (

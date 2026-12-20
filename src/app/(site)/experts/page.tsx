@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublishedExperts } from "@/lib/experts";
 import { ExpertCard } from "@/components/ExpertCard";
+import { Reveal } from "@/components/motion/Reveal";
 import { site } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -37,8 +38,10 @@ export default async function ExpertsPage() {
       ) : (
         <>
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {experts.map((e) => (
-              <ExpertCard key={e.id} expert={e} />
+            {experts.map((e, i) => (
+              <Reveal key={e.id} delay={(i % 3) * 90} className="h-full">
+                <ExpertCard expert={e} />
+              </Reveal>
             ))}
           </div>
           <div className="mt-14 rounded-2xl bg-orange-50 p-8 text-center ring-1 ring-orange-100">
