@@ -1,20 +1,29 @@
 import Link from "next/link";
-import { LEVEL_LABELS, LEVEL_PATH } from "@/config/site";
+import { LEVEL_LABELS, LEVEL_PATH, site } from "@/config/site";
 import { getPublishedExperts } from "@/lib/experts";
 import { ExpertCard } from "@/components/ExpertCard";
+import { BookStack, Skyline } from "@/components/HeroArt";
 import { Icon, type IconName } from "@/components/Icon";
 
 // Experts come from the database, so render on every request.
 export const dynamic = "force-dynamic";
 
 const heroPoints = [
-  "Small live groups",
-  "A clear A1 to B2 path",
-  "Class recordings on your dashboard",
-  "Times shown in your time zone",
+  "Personal attention, built around your goals",
+  "Structured, from basics to advanced",
+  "Practical conversation for real life and work",
+  "Cultural insight into India",
 ];
 
-const whyExperts: { icon: IconName; title: string; body: string }[] = [
+const pillars: { icon: IconName; title: string; body: string }[] = [
+  { icon: "chat", title: "Personalized attention", body: "Tailored learning as per your goals and needs." },
+  { icon: "book", title: "Structured curriculum", body: "From basics to advanced language skills." },
+  { icon: "users", title: "Practical conversation", body: "Build confidence for real-life and professional use." },
+  { icon: "landmark", title: "Cultural insights", body: "Understand India's heritage, traditions and values." },
+  { icon: "globe", title: "Ideal for diplomats & business leaders", body: "Enhance your global engagement with India." },
+];
+
+const whyAcademic: { icon: IconName; title: string; body: string }[] = [
   {
     icon: "mic",
     title: "Fixed while you speak",
@@ -28,43 +37,38 @@ const whyExperts: { icon: IconName; title: string; body: string }[] = [
   {
     icon: "users",
     title: "The right register",
-    body: "आप, तुम or तू? Choosing well is the difference between polite and awkward. Experts teach it through real situations, not a word list.",
+    body: "आप, तुम or तू? Choosing well is the difference between polite and awkward. It matters most in formal and diplomatic settings, and it is taught through real situations.",
   },
   {
     icon: "compass",
     title: "A path, not a pile of lessons",
-    body: "Levels from A1 to B2 and a clear next step, so every class builds on the last and you always know what to practise.",
+    body: "Levels from A1 to B2 and a clear next step, so every lesson builds on the last and you always know what to practise.",
   },
 ];
 
 const goodFit = [
-  "You want a real person to correct your pronunciation and answer your questions.",
-  "You would rather speak in a small group than tap through exercises alone.",
+  "You want an experienced academic to correct your pronunciation and answer your questions.",
+  "You prefer personal attention to tapping through exercises alone.",
   "You want a clear path and a tutor who tells you what to practise next.",
-  "You are happy to attend live classes. Recordings cover the ones you miss.",
+  "You need Hindi for diplomacy, business or a life in India.",
 ];
 
 const notFit = [
   "You only want a free, self-paced app with no tutor.",
   "You are looking for a language other than Hindi. We teach Hindi only.",
-  "You never want to attend a live class.",
+  "You never want to attend a live lesson.",
 ];
 
 const audiences: { icon: IconName; title: string; body: string }[] = [
   {
-    icon: "briefcase",
-    title: "Working professionals",
-    body: "Hindi for meetings, calls and everyday conversation with colleagues and clients.",
-  },
-  {
-    icon: "cap",
-    title: "College students",
-    body: "Structured levels with regular speaking practice for exams, exchanges and campus life.",
-  },
-  {
     icon: "landmark",
     title: "Diplomats and embassy staff",
     body: "Formal register, protocol vocabulary and confident speaking for official settings.",
+  },
+  {
+    icon: "briefcase",
+    title: "Business leaders and professionals",
+    body: "Hindi for meetings, negotiations and building relationships with colleagues, clients and partners in India.",
   },
   {
     icon: "home",
@@ -76,38 +80,47 @@ const audiences: { icon: IconName; title: string; body: string }[] = [
     title: "International learners and expats",
     body: "Start from zero with instruction in English. The Devanagari script is taught step by step.",
   },
+  {
+    icon: "cap",
+    title: "College students",
+    body: "Structured levels with regular speaking practice for exams, exchanges and campus life.",
+  },
 ];
 
 const steps = [
   {
     n: "1",
     title: "Book a free demo class",
-    body: "Meet an expert tutor, try a live class and tell us your goal.",
+    body: "Meet your tutor, try a live lesson and tell us your goal. You can also simply call us.",
   },
   {
     n: "2",
-    title: "Get matched to a level",
-    body: "Your tutor recommends where to start, and we place you in a small group that fits your schedule.",
+    title: "Get a plan built around you",
+    body: "Your tutor recommends where to start and shapes the lessons around your goals and schedule.",
   },
   {
     n: "3",
     title: "Learn live, practise anywhere",
-    body: "Join live classes, then revise with lessons and recordings and track your progress on your dashboard.",
+    body: "Join live lessons, then revise with lessons and recordings and track your progress on your dashboard.",
   },
 ];
 
 const faqs = [
   {
     q: "Who will teach me?",
-    a: "Hindi experts. Each tutor has a profile on the Experts page so you can see who you will learn from. Your free demo class is with one of them, and they will recommend your level.",
+    a: "An experienced academic: a Ph.D. and former Assistant Professor at the university level. The tutor's profile is on the Experts page, and your free demo class is with the tutor, who will recommend your level.",
   },
   {
-    q: "Is this self-paced?",
-    a: "The heart of it is live, expert-led classes. Recorded lessons and class recordings help you revise between sessions, but a tutor is always at the centre.",
+    q: "Is it personal tuition?",
+    a: "Personal attention is our focus. Lessons are planned around your goals and needs. Call us or send a message and we will discuss what suits you best.",
+  },
+  {
+    q: "Where do lessons take place?",
+    a: `Lessons are held live online, so you can learn from anywhere, with class links and recordings on your dashboard. We are based at ${site.address.line}. Call us to ask about other arrangements.`,
   },
   {
     q: "Do you teach other languages?",
-    a: "No. We teach only Hindi, which lets our tutors go deep on pronunciation, grammar and how Hindi is really spoken.",
+    a: "No. We teach only Hindi, which lets us go deep on pronunciation, grammar, culture and how Hindi is really spoken.",
   },
   {
     q: "Do I need to know the Devanagari script?",
@@ -119,15 +132,15 @@ const faqs = [
   },
   {
     q: "What if I live in a different time zone?",
-    a: "Live class times are displayed in your own time zone. Tell us where you are when you book a demo and we will suggest suitable cohorts.",
+    a: "Lesson times are displayed in your own time zone. Tell us where you are when you book a demo and we will find a time that works.",
   },
   {
-    q: "What if I miss a live class?",
-    a: "Tutors add the recording to your dashboard after the class, so you can catch up.",
+    q: "What if I miss a lesson?",
+    a: "The recording is added to your dashboard after the lesson, so you can catch up.",
   },
   {
     q: "How do I pay?",
-    a: "Online payment is being added. Until then, book a demo or send us a message and we will help you enrol.",
+    a: "Online payment is being added. Until then, call us or send a message and we will help you enrol.",
   },
 ];
 
@@ -138,88 +151,111 @@ export default async function HomePage() {
     <>
       {/* Hero */}
       <section className="hero-bg relative overflow-hidden">
-        <span
-          className="watermark absolute -right-8 -top-16 hidden text-[24rem] font-bold md:block"
-          aria-hidden="true"
-        >
-          हि
-        </span>
-        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 py-16 md:grid-cols-[1.1fr_0.9fr] md:py-24">
+        <Skyline className="pointer-events-none absolute -left-4 bottom-0 h-40 w-[56rem] max-w-none text-orange-700/[0.06]" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 lg:grid-cols-[1.2fr_0.8fr] lg:py-20">
           <div>
-            <p className="badge">Live classes · Expert tutors · Hindi only</p>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-stone-900 sm:text-5xl lg:text-6xl">
-              Learn Hindi from experts, <span className="text-orange-700">live.</span>
+            <h1>
+              <span className="flex items-center gap-4 font-display text-lg font-semibold uppercase tracking-[0.5em] text-navy-900 sm:text-xl">
+                <span className="h-px w-10 bg-orange-400 sm:w-16" aria-hidden="true" />
+                Learn
+                <span className="h-px w-10 bg-orange-400 sm:w-16" aria-hidden="true" />
+              </span>
+              <span className="gold-text mt-1 block font-display text-[5.5rem] font-black uppercase leading-[0.95] tracking-tight sm:text-[8rem] lg:text-[9.5rem]">
+                Hindi
+              </span>
+              <span className="mt-2 block font-display text-lg font-bold uppercase tracking-[0.14em] text-navy-900 sm:text-2xl">
+                from an experienced academic
+              </span>
             </h1>
-            <p className="hindi mt-3 text-xl font-semibold text-orange-800">विशेषज्ञों से हिंदी सीखें</p>
-            <p className="mt-5 max-w-xl text-lg text-stone-600">
-              Small-group classes with expert tutors who correct your pronunciation as you speak, explain the reason
-              behind the grammar and take you from your first words to confident conversation.
+
+            <p className="gold-ribbon mt-6 inline-block rounded-xl px-6 py-3 text-center font-display text-lg font-semibold text-navy-900 sm:px-10 sm:text-xl">
+              Ph.D. &amp; Former Assistant Professor
+              <span className="block">at the University Level</span>
             </p>
+
+            <div className="mt-5 max-w-xl rounded-3xl bg-navy-900 px-6 py-4 text-center text-white ring-2 ring-orange-400/70">
+              <p className="font-display text-sm font-bold uppercase tracking-[0.12em] sm:text-lg">
+                Specially for embassies, diplomats &amp; business leaders
+              </p>
+              <p className="mt-1 flex items-center justify-center gap-3 text-xs font-medium uppercase tracking-[0.3em] text-orange-300">
+                <span className="h-px w-8 bg-orange-400/70" aria-hidden="true" />
+                Personal tuition
+                <span className="h-px w-8 bg-orange-400/70" aria-hidden="true" />
+              </p>
+            </div>
+
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/demo" className="btn-primary px-6 py-3 text-base">
                 Book a free demo class
               </Link>
-              <Link href="/experts" className="btn-secondary px-6 py-3 text-base">
-                Meet the experts
-              </Link>
+              <a href={site.phone.href} className="btn-gold px-6 py-3 text-base">
+                <Icon name="phone" className="h-4 w-4" />
+                Call {site.phone.display}
+              </a>
             </div>
-            <ul className="mt-8 grid max-w-xl gap-x-6 gap-y-2 text-sm text-stone-700 sm:grid-cols-2">
-              {heroPoints.map((p) => (
-                <li key={p} className="flex items-center gap-2">
-                  <Icon name="check" className="h-4 w-4 shrink-0 text-orange-700" />
-                  {p}
-                </li>
-              ))}
-            </ul>
           </div>
 
-          {/* Illustration of a class: decorative */}
-          <div className="mx-auto w-full max-w-md" aria-hidden="true">
-            <div className="rounded-3xl border border-orange-200 bg-white p-7 shadow-xl">
-              <div className="flex items-center justify-between">
-                <span className="badge">Example class</span>
-                <span className="text-xs text-stone-500">A1 · Beginner</span>
-              </div>
-              <p className="hindi mt-6 text-6xl font-bold text-orange-700">नमस्ते</p>
-              <p className="text-sm text-stone-500">namaste · hello</p>
-              <div className="mt-6 space-y-4 border-t border-stone-100 pt-6">
-                <div>
-                  <p className="hindi text-2xl text-stone-900">आप कैसे हैं?</p>
-                  <p className="text-sm text-stone-500">aap kaise hain? · How are you?</p>
-                </div>
-                <div>
-                  <p className="hindi text-2xl text-stone-900">मेरा नाम ___ है।</p>
-                  <p className="text-sm text-stone-500">mera naam ___ hai · My name is ___.</p>
-                </div>
-              </div>
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-800 to-navy-950 p-8 text-white shadow-xl ring-2 ring-orange-400/60">
+            <p className="font-display text-2xl font-medium italic leading-snug text-orange-100 sm:text-3xl">
+              Authentic Learning.
+              <br />
+              Deep Understanding.
+              <br />
+              Real Communication.
+            </p>
+            <div className="my-5 flex items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-orange-400/60" />
+              <span className="h-2 w-2 rotate-45 bg-orange-400" />
+              <span className="h-px flex-1 bg-orange-400/60" />
             </div>
-            <div className="relative -mt-5 max-w-[17.5rem] rounded-2xl bg-stone-900 p-4 text-sm text-stone-100 shadow-xl sm:-ml-8">
-              <p className="text-xs font-semibold uppercase tracking-wide text-orange-300">Expert tip</p>
-              <p className="mt-1 leading-relaxed">
-                <span className="hindi font-semibold text-white">कल</span> means both yesterday and tomorrow. The
-                verb tells you which: <span className="hindi text-white">कल मैं गया था</span> or{" "}
-                <span className="hindi text-white">कल मैं जाऊँगा</span>.
-              </p>
-            </div>
+            <BookStack className="mx-auto w-full max-w-sm" />
+            <p className="mt-3 text-center font-display text-sm italic text-orange-200">
+              Learn Hindi&hellip; open doors to a richer world.
+            </p>
           </div>
+        </div>
+        <ul className="relative mx-auto grid max-w-6xl gap-x-6 gap-y-2 px-4 pb-10 text-sm text-stone-700 sm:grid-cols-2 lg:grid-cols-4">
+          {heroPoints.map((p) => (
+            <li key={p} className="flex items-start gap-2">
+              <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" />
+              {p}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Five pillars from the flyer */}
+      <section className="mx-auto max-w-6xl px-4 pt-16">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          {pillars.map((p) => (
+            <div key={p.title} className="rounded-2xl border border-orange-200 bg-white p-5 text-center shadow-sm">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-orange-400 bg-orange-50 text-orange-700">
+                <Icon name={p.icon} className="h-6 w-6" />
+              </span>
+              <h2 className="mt-4 font-display text-sm font-bold uppercase leading-snug tracking-[0.08em] text-navy-900">
+                {p.title}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-stone-600">{p.body}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Why experts */}
+      {/* Why an academic */}
       <section id="why-experts" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-20">
-        <p className="eyebrow">Why an expert</p>
+        <p className="eyebrow">Why an academic</p>
         <h2 className="section-title mt-2">Hindi looks simple until you try to speak it</h2>
         <p className="section-lead">
-          An expert shows you what apps and textbooks skip: how it should sound, why it works that way and how people
-          really say it.
+          An experienced academic shows you what apps and textbooks skip: how it should sound, why it works that way
+          and how people really say it.
         </p>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {whyExperts.map((w) => (
+          {whyAcademic.map((w) => (
             <div key={w.title} className="card">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-orange-700 ring-1 ring-orange-100">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-orange-700 ring-1 ring-orange-200">
                 <Icon name={w.icon} className="h-5 w-5" />
               </span>
-              <h3 className="mt-4 text-lg font-semibold text-stone-900">{w.title}</h3>
+              <h3 className="mt-4 font-display text-lg font-bold text-navy-900">{w.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-stone-600">{w.body}</p>
             </div>
           ))}
@@ -229,12 +265,12 @@ export default async function HomePage() {
       {/* Is this for you */}
       <section className="mx-auto max-w-6xl px-4 pt-20">
         <div className="grid gap-5 md:grid-cols-2">
-          <div className="rounded-2xl bg-orange-50 p-7 ring-1 ring-orange-100">
-            <h2 className="text-2xl font-bold text-stone-900">This is for you if&hellip;</h2>
+          <div className="rounded-2xl bg-orange-50 p-7 ring-1 ring-orange-200">
+            <h2 className="font-display text-2xl font-bold text-navy-900">This is for you if&hellip;</h2>
             <ul className="mt-5 space-y-3">
               {goodFit.map((t) => (
                 <li key={t} className="flex gap-3 text-stone-800">
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-orange-700 text-white">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-900 text-orange-300">
                     <Icon name="check" className="h-3.5 w-3.5" />
                   </span>
                   {t}
@@ -243,7 +279,7 @@ export default async function HomePage() {
             </ul>
           </div>
           <div className="rounded-2xl bg-white p-7 ring-1 ring-stone-200">
-            <h2 className="text-2xl font-bold text-stone-900">It may not be for you if&hellip;</h2>
+            <h2 className="font-display text-2xl font-bold text-navy-900">It may not be for you if&hellip;</h2>
             <ul className="mt-5 space-y-3">
               {notFit.map((t) => (
                 <li key={t} className="flex gap-3 text-stone-700">
@@ -254,24 +290,22 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-sm text-stone-600">
-              Not sure? A free demo class is the quickest way to find out.
-            </p>
+            <p className="mt-6 text-sm text-stone-600">Not sure? A free demo class is the quickest way to find out.</p>
           </div>
         </div>
       </section>
 
-      {/* Experts (only once at least one profile is published) */}
+      {/* Tutor profiles (only once at least one is published) */}
       {experts.length > 0 && (
         <section id="experts" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-20">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="eyebrow">Your tutors</p>
-              <h2 className="section-title mt-2">Meet your Hindi experts</h2>
+              <p className="eyebrow">Your tutor</p>
+              <h2 className="section-title mt-2">{experts.length === 1 ? "Meet your tutor" : "Meet your Hindi experts"}</h2>
               <p className="section-lead">Know who you are learning from before you book.</p>
             </div>
             <Link href="/experts" className="inline-flex items-center gap-1.5 font-semibold text-orange-700 hover:underline">
-              All experts <Icon name="arrow" className="h-4 w-4" />
+              {experts.length === 1 ? "Full profile" : "All experts"} <Icon name="arrow" className="h-4 w-4" />
             </Link>
           </div>
           <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -284,8 +318,8 @@ export default async function HomePage() {
 
       {/* Learning path */}
       <section id="path" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-20">
-        <p className="eyebrow">Learning path</p>
-        <h2 className="section-title mt-2">From first words to fluent conversation</h2>
+        <p className="eyebrow">Structured curriculum</p>
+        <h2 className="section-title mt-2">From basics to advanced</h2>
         <p className="section-lead">
           Four levels based on the international CEFR scale. At each one you will be able to say something new.
         </p>
@@ -293,11 +327,11 @@ export default async function HomePage() {
           {LEVEL_PATH.map((l) => (
             <li key={l.level} className="card flex flex-col">
               <div className="flex items-baseline justify-between">
-                <span className="text-4xl font-extrabold text-orange-700">{l.level}</span>
+                <span className="font-display text-4xl font-black text-orange-700">{l.level}</span>
                 <span className="text-sm font-medium text-stone-600">{LEVEL_LABELS[l.level]}</span>
               </div>
               <p className="mt-3 min-h-[4.5rem] text-sm leading-relaxed text-stone-700">{l.can}</p>
-              <div className="mt-4 flex-1 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-100">
+              <div className="mt-4 flex-1 rounded-xl bg-orange-50/60 p-4 ring-1 ring-orange-100">
                 <p className="hindi text-lg font-medium text-stone-900">{l.hindi}</p>
                 <p className="mt-1 text-xs text-stone-500">{l.roman}</p>
                 <p className="mt-0.5 text-xs text-stone-600">{l.english}</p>
@@ -315,14 +349,14 @@ export default async function HomePage() {
       {/* Who learns with us */}
       <section id="who-its-for" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-20">
         <p className="eyebrow">Who learns with us</p>
-        <h2 className="section-title mt-2">Different goals, one expert-led approach</h2>
+        <h2 className="section-title mt-2">Different goals, one personal approach</h2>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
           {audiences.map((a, i) => (
             <div key={a.title} className={`card ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"}`}>
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-orange-700 ring-1 ring-orange-100">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-orange-700 ring-1 ring-orange-200">
                 <Icon name={a.icon} />
               </span>
-              <h3 className="mt-4 text-lg font-semibold text-stone-900">{a.title}</h3>
+              <h3 className="mt-4 font-display text-lg font-bold text-navy-900">{a.title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-stone-600">{a.body}</p>
             </div>
           ))}
@@ -336,10 +370,10 @@ export default async function HomePage() {
         <ol className="mt-10 grid gap-5 md:grid-cols-3">
           {steps.map((s) => (
             <li key={s.n} className="card">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-700 text-sm font-bold text-white">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy-900 text-sm font-bold text-orange-300">
                 {s.n}
               </span>
-              <h3 className="mt-4 text-lg font-semibold text-stone-900">{s.title}</h3>
+              <h3 className="mt-4 font-display text-lg font-bold text-navy-900">{s.title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-stone-600">{s.body}</p>
             </li>
           ))}
@@ -365,22 +399,54 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Final call to action */}
-      <section className="mx-auto max-w-6xl px-4 pt-20">
-        <div className="relative overflow-hidden rounded-3xl bg-stone-900 px-8 py-14 text-center text-white">
+      {/* Contact */}
+      <section id="contact" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-20">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-800 to-navy-950 px-8 py-12 text-white ring-2 ring-orange-400/60">
           <span
-            className="hindi pointer-events-none absolute -bottom-10 left-6 select-none text-[12rem] font-bold leading-none text-white/5"
+            className="hindi pointer-events-none absolute -bottom-12 right-4 select-none text-[14rem] font-bold leading-none text-orange-300/10"
             aria-hidden="true"
           >
             हि
           </span>
-          <h2 className="relative text-3xl font-extrabold sm:text-4xl">Ready to learn Hindi from an expert?</h2>
-          <p className="relative mx-auto mt-3 max-w-xl text-stone-300">
-            Book a free demo class. No payment needed, and you will get a level recommendation from your tutor.
-          </p>
-          <Link href="/demo" className="btn-primary relative mt-7 px-7 py-3 text-base">
-            Book a free demo class
-          </Link>
+          <div className="relative grid gap-8 md:grid-cols-[1.2fr_1fr] md:items-center">
+            <div>
+              <h2 className="font-display text-3xl font-bold sm:text-4xl">Learn Hindi. Open doors to a richer world.</h2>
+              <p className="mt-3 max-w-xl text-navy-100">
+                Book a free demo class, or call us to talk about your goals. No payment is needed for the demo.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/demo" className="inline-flex items-center justify-center rounded-lg bg-orange-300 px-6 py-3 text-base font-semibold text-navy-950 transition hover:bg-orange-200">
+                  Book a free demo class
+                </Link>
+              </div>
+            </div>
+            <ul className="space-y-4 rounded-2xl bg-white/5 p-6 ring-1 ring-orange-300/30">
+              <li className="flex items-center gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-orange-400 text-orange-300">
+                  <Icon name="phone" className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-orange-300">Contact for details</span>
+                  <a href={site.phone.href} className="font-display text-2xl font-bold hover:text-orange-200">
+                    {site.phone.display}
+                  </a>
+                </span>
+              </li>
+              <li className="flex items-start gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-orange-400 text-orange-300">
+                  <Icon name="pin" className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-orange-300">Location</span>
+                  <a href={site.address.mapUrl} target="_blank" rel="noopener noreferrer" className="hover:text-orange-200">
+                    {site.address.street}
+                    <br />
+                    {site.address.city} – {site.address.postalCode}
+                  </a>
+                </span>
+              </li>
+            </ul>
+          </div>
         </div>
       </section>
     </>

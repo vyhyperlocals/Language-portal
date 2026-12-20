@@ -8,10 +8,16 @@ export const metadata: Metadata = {
   description: `How ${site.name} collects, uses and protects your personal information.`,
 };
 
-const contact = site.supportEmail ? (
-  <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>
-) : (
-  <Link href="/demo">the contact form</Link>
+const contact = (
+  <>
+    <a href={site.phone.href}>{site.phone.display}</a>
+    {site.supportEmail && (
+      <>
+        , <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>
+      </>
+    )}{" "}
+    or <Link href="/demo">the contact form</Link>
+  </>
 );
 
 export default function PrivacyPage() {
@@ -21,7 +27,7 @@ export default function PrivacyPage() {
       updated="20 December 2026"
       intro={
         <p>
-          {site.name} (&ldquo;we&rdquo;, &ldquo;us&rdquo;) teaches Hindi in live classes led by expert tutors. This policy explains
+          {site.name} (&ldquo;we&rdquo;, &ldquo;us&rdquo;) offers personal Hindi tuition from an experienced academic. This policy explains
           what personal information we collect on this website, why, and the choices you have.
         </p>
       }
@@ -139,7 +145,7 @@ export default function PrivacyPage() {
         },
         {
           title: "Contact us",
-          body: <p>Questions or requests about your information? Reach us through {contact}.</p>,
+          body: <p>Questions or requests about your information? Reach us on {contact}. Our address is {site.address.line}.</p>,
         },
       ]}
     />

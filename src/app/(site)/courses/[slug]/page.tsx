@@ -73,13 +73,13 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             <span className="badge">{course.level}</span>
             <span className="text-sm text-stone-500">{LEVEL_LABELS[course.level]}</span>
           </div>
-          <h1 className="mt-3 text-4xl font-extrabold text-stone-900">{course.title}</h1>
+          <h1 className="mt-3 font-display text-4xl font-bold text-navy-900">{course.title}</h1>
           {course.subtitle && <p className="mt-2 text-lg text-stone-600">{course.subtitle}</p>}
           {course.description && <p className="mt-6 whitespace-pre-line text-stone-700">{course.description}</p>}
 
           {experts.length > 0 && (
             <section className="mt-10">
-              <h2 className="text-2xl font-bold text-stone-900">Your expert {experts.length > 1 ? "tutors" : "tutor"}</h2>
+              <h2 className="font-display text-2xl font-bold text-navy-900">Your expert {experts.length > 1 ? "tutors" : "tutor"}</h2>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                 {experts.map((e) => (
                   <li key={e.id}>
@@ -99,7 +99,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             </section>
           )}
 
-          <h2 className="mt-10 text-2xl font-bold text-stone-900">Syllabus</h2>
+          <h2 className="mt-10 font-display text-2xl font-bold text-navy-900">Syllabus</h2>
           {syllabus.length === 0 ? (
             <p className="mt-3 text-sm text-stone-600">The syllabus will be published soon.</p>
           ) : (

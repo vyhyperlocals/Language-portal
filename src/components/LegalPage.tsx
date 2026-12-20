@@ -19,7 +19,7 @@ export function LegalPage({
 }) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-4xl font-extrabold tracking-tight text-stone-900">{title}</h1>
+      <h1 className="font-display text-4xl font-bold tracking-tight text-navy-900">{title}</h1>
       <p className="mt-2 text-sm text-stone-500">Last updated: {updated}</p>
       <div className="mt-6 space-y-3 text-stone-700">{intro}</div>
       <div className="mt-10 space-y-9">

@@ -8,10 +8,16 @@ export const metadata: Metadata = {
   description: `The terms for using ${site.name} and joining our live Hindi classes.`,
 };
 
-const contact = site.supportEmail ? (
-  <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>
-) : (
-  <Link href="/demo">the contact form</Link>
+const contact = (
+  <>
+    <a href={site.phone.href}>{site.phone.display}</a>
+    {site.supportEmail && (
+      <>
+        , <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>
+      </>
+    )}{" "}
+    or <Link href="/demo">the contact form</Link>
+  </>
 );
 
 export default function TermsPage() {
@@ -33,8 +39,8 @@ export default function TermsPage() {
           title: "Our service",
           body: (
             <p>
-              {site.name} offers live Hindi classes taught by expert tutors, along with recorded lessons, class
-              recordings and a learning dashboard. Class schedules, tutors and course content may change from time to
+              {site.name} offers personal Hindi tuition from an experienced academic, along with recorded lessons,
+              class recordings and a learning dashboard. Class schedules, tutors and course content may change from time to
               time.
             </p>
           ),
@@ -101,7 +107,7 @@ export default function TermsPage() {
         },
         {
           title: "Contact us",
-          body: <p>Questions about these terms? Reach us through {contact}.</p>,
+          body: <p>Questions about these terms? Reach us on {contact}. Our address is {site.address.line}.</p>,
         },
       ]}
     />

@@ -1,15 +1,23 @@
-// Brand name and copy: change it here and it updates everywhere.
+// Brand name, contact details and main copy: change them here and they update everywhere.
 export const site = {
   name: "Hindi Universe Live",
-  tagline: "Learn Hindi from expert tutors",
+  tagline: "Learn Hindi from an experienced academic",
   description:
-    "Live, small-group Hindi classes taught by expert tutors. A clear path from your first words (A1) to confident conversation (B2), with personal feedback in every class. For working professionals, students, diplomats, NRIs and international learners.",
+    "Personal Hindi tuition from an experienced academic: a Ph.D. and former university Assistant Professor. Lessons tailored to your goals, a structured curriculum from basics to advanced, practical conversation and cultural insight. Specially for embassies, diplomats and business leaders.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "",
+  phone: { display: "97182 05335", href: "tel:+919718205335", intl: "+919718205335" },
+  address: {
+    street: "BK Dutt Colony, Lodhi Road",
+    city: "New Delhi",
+    postalCode: "110003",
+    line: "BK Dutt Colony, Lodhi Road, New Delhi – 110003",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=BK+Dutt+Colony+Lodhi+Road+New+Delhi+110003",
+  },
 };
 
 export const SEGMENTS = [
-  { value: "professional", label: "Working professional" },
+  { value: "professional", label: "Business leader or working professional" },
   { value: "student", label: "College student" },
   { value: "diplomat", label: "Diplomat or embassy staff" },
   { value: "nri", label: "NRI or heritage learner" },

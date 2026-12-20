@@ -59,7 +59,7 @@ export default async function ExpertPage({ params }: { params: Promise<{ slug: s
       <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center">
         <ExpertAvatar name={expert.full_name} url={expert.photo_url} size="xl" />
         <div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-stone-900">{expert.full_name}</h1>
+          <h1 className="font-display text-4xl font-bold tracking-tight text-navy-900">{expert.full_name}</h1>
           {expert.headline && <p className="mt-2 max-w-2xl text-lg text-stone-600">{expert.headline}</p>}
           <div className="mt-4 flex flex-wrap gap-2">
             {expert.experience_years != null && expert.experience_years > 0 && (
@@ -82,13 +82,13 @@ export default async function ExpertPage({ params }: { params: Promise<{ slug: s
         <div className="space-y-10">
           {expert.bio && (
             <section>
-              <h2 className="text-2xl font-bold text-stone-900">About {firstName}</h2>
+              <h2 className="font-display text-2xl font-bold text-navy-900">About {firstName}</h2>
               <p className="mt-3 whitespace-pre-line leading-relaxed text-stone-700">{expert.bio}</p>
             </section>
           )}
           {expert.credentials.length > 0 && (
             <section>
-              <h2 className="text-2xl font-bold text-stone-900">Background and credentials</h2>
+              <h2 className="font-display text-2xl font-bold text-navy-900">Background and credentials</h2>
               <ul className="mt-4 space-y-3">
                 {expert.credentials.map((c) => (
                   <li key={c} className="flex gap-3 text-stone-800">
@@ -103,7 +103,7 @@ export default async function ExpertPage({ params }: { params: Promise<{ slug: s
           )}
           {expert.specialties.length > 0 && (
             <section>
-              <h2 className="text-2xl font-bold text-stone-900">Teaches best</h2>
+              <h2 className="font-display text-2xl font-bold text-navy-900">Teaches best</h2>
               <div className="mt-4 flex flex-wrap gap-2">
                 {expert.specialties.map((s) => (
                   <span key={s} className="badge">{s}</span>

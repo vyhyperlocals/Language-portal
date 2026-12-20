@@ -11,7 +11,7 @@ export function ExpertCard({ expert }: { expert: ExpertProfile }) {
       <div className="flex items-center gap-4">
         <ExpertAvatar name={expert.full_name} url={expert.photo_url} size="lg" />
         <div className="min-w-0">
-          <h3 className="text-lg font-semibold text-stone-900 group-hover:text-orange-700">{expert.full_name}</h3>
+          <h3 className="font-display text-lg font-bold text-navy-900 group-hover:text-orange-700">{expert.full_name}</h3>
           {expert.headline && <p className="mt-0.5 text-sm text-stone-600">{expert.headline}</p>}
         </div>
       </div>
