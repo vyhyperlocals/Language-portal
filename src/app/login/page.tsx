@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { GoogleButton } from "@/components/GoogleButton";
 import { Flash } from "@/components/Flash";
+import { BrandMark } from "@/components/BrandMark";
 import { getProfile, roleHome, safeNext } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { site } from "@/config/site";
@@ -22,13 +23,8 @@ export default async function LoginPage({
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
-        <Link href="/" className="mb-8 flex items-center justify-center gap-2.5 text-xl font-bold text-stone-900">
-          <span
-            className="hindi flex h-10 w-10 items-center justify-center rounded-xl bg-orange-700 text-xl leading-none text-white"
-            aria-hidden="true"
-          >
-            हि
-          </span>
+        <Link href="/" className="mb-8 flex items-center justify-center gap-2.5 font-display text-xl font-bold text-navy-900">
+          <BrandMark className="h-10 w-10 text-xl" />
           {site.name}
         </Link>
         <div className="card p-8">

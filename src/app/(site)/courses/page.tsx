@@ -27,7 +27,7 @@ export default async function CoursesPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <p className="eyebrow">Courses</p>
-      <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-stone-900 sm:text-5xl">Hindi courses, taught live by experts</h1>
+      <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-navy-900 sm:text-5xl">Hindi courses, taught live by experts</h1>
       <p className="section-lead">
         From your first words to confident conversation. Not sure where to start?{" "}
         <Link href="/demo" className="font-medium text-orange-700 underline">

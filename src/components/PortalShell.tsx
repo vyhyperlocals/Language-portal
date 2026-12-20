@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PortalNav, type NavItem } from "./PortalNav";
+import { BrandMark } from "./BrandMark";
 import { site } from "@/config/site";
 import type { Profile } from "@/lib/types";
 
@@ -25,7 +26,7 @@ export function PortalShell({
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
           <Link href="/" className="flex items-center gap-2 font-bold text-stone-900">
-            <span className="hindi flex h-8 w-8 items-center justify-center rounded-lg bg-orange-700 text-white">हि</span>
+            <BrandMark className="h-8 w-8 text-base" />
             <span className="hidden sm:inline">{site.name}</span>
           </Link>
           <p className="text-sm font-semibold text-stone-500">{area}</p>
