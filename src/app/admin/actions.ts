@@ -7,6 +7,7 @@ import { requireRole } from "@/lib/auth";
 import { intOr, optional, parseResources, safeUrl, str } from "@/lib/format";
 import { LEVELS, SEGMENTS } from "@/config/site";
 import { STAGES } from "@/config/leads";
+import { notificationEmail, siteUrl, trySendEmail } from "@/lib/email";
 
 const optInt = (fd: FormData, key: string): number | null => {
   const v = str(fd, key);
@@ -478,4 +479,19 @@ export async function deleteMedia(formData: FormData) {
   if (error) go("/admin/media", "error", "Could not delete the file");
   revalidatePath("/admin/media");
   go("/admin/media", "ok", "File deleted. Lessons that still link to it will show a broken file.");
+}
+
+// ---------- email check ----------
+export async function sendTestEmail() {
+  const admin = await requireRole(["admin"]);
+  if (!admin.email) go("/admin/email", "error", "Your account has no email address");
+  const mail = notificationEmail({
+    heading: "This is a test email",
+    quote: "If you can read this, learner emails are working.",
+    buttonLabel: "Open the site",
+    href: siteUrl("/"),
+  });
+  const res = await trySendEmail({ to: admin.email!, subject: "Test email · Hindi Universe Live", ...mail });
+  if (res.ok) go("/admin/email", "ok", `Sent through ${res.route}. Check your inbox (and spam) for it.`);
+  go("/admin/email", "error", `Could not send: ${res.error ?? "unknown error"}`);
 }

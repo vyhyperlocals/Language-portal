@@ -18,25 +18,75 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 export const siteUrl = (path: string) => `${(process.env.NEXT_PUBLIC_SITE_URL ?? "https://hindiuniverse.live").replace(/\/$/, "")}${path}`;
 
+type Mail = { to: string; subject: string; text: string; html?: string };
+
+/** Reads a Worker secret or variable. On Cloudflare they live on the request context; locally they are in process.env. */
+function secret(name: string): string | undefined {
+  try {
+    const v = (getCloudflareContext().env as unknown as Record<string, unknown>)[name];
+    if (typeof v === "string" && v) return v;
+  } catch {
+    /* not running on Cloudflare */
+  }
+  return process.env[name] || undefined;
+}
+
 /**
- * Sends one email through the Cloudflare Email Service binding. Never throws: a failed email must never break
- * posting a reply. Returns whether the message was accepted for delivery.
+ * Sends through a Google Apps Script web app that belongs to a Gmail account (free, no domain needed).
+ * The script checks a shared token, then calls MailApp.sendEmail. See docs/email-with-google.md.
  */
-export async function sendEmail(opts: { to: string; subject: string; text: string; html?: string }): Promise<boolean> {
+async function sendViaGoogle(url: string, token: string, mail: Mail): Promise<boolean> {
+  const res = await fetch(url, {
+    method: "POST",
+    // Apps Script answers a POST with a redirect to the result, which fetch follows.
+    redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ token, name: site.name, ...mail }),
+  });
+  const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+  if (!data?.ok) throw new Error(`Google mail script: ${data?.error ?? `HTTP ${res.status}`}`);
+  return true;
+}
+
+/** Which sender is switched on: "google", "cloudflare" or "none". Used by the admin email check page. */
+export function emailRoute(): "google" | "cloudflare" | "none" {
+  if (secret("GOOGLE_MAIL_URL") && secret("GOOGLE_MAIL_TOKEN")) return "google";
   try {
     const env = getCloudflareContext().env as unknown as { EMAIL?: SendBinding };
-    if (!env.EMAIL) return false;
-    await env.EMAIL.send({
-      from: { email: FROM, name: site.name },
-      to: opts.to,
-      subject: opts.subject,
-      text: opts.text,
-      html: opts.html,
-    });
-    return true;
+    if (env.EMAIL) return "cloudflare";
+  } catch {
+    /* not on Cloudflare */
+  }
+  return "none";
+}
+
+/**
+ * Sends one email. Uses the Google Apps Script route when it is set up, otherwise the Cloudflare Email Service
+ * binding. Never throws: a failed email must never break posting a reply. Returns whether it was accepted.
+ */
+export async function sendEmail(opts: Mail): Promise<boolean> {
+  const result = await trySendEmail(opts);
+  return result.ok;
+}
+
+/** Like sendEmail, but says why it failed. For the admin "send a test email" button. */
+export async function trySendEmail(opts: Mail): Promise<{ ok: boolean; route: string; error?: string }> {
+  const route = emailRoute();
+  try {
+    if (route === "google") {
+      await sendViaGoogle(secret("GOOGLE_MAIL_URL")!, secret("GOOGLE_MAIL_TOKEN")!, opts);
+      return { ok: true, route };
+    }
+    if (route === "cloudflare") {
+      const env = getCloudflareContext().env as unknown as { EMAIL: SendBinding };
+      await env.EMAIL.send({ from: { email: FROM, name: site.name }, to: opts.to, subject: opts.subject, text: opts.text, html: opts.html });
+      return { ok: true, route };
+    }
+    return { ok: false, route, error: "No email sender is set up yet." };
   } catch (e) {
-    console.error("email send failed", e instanceof Error ? e.message : e);
-    return false;
+    const error = e instanceof Error ? e.message : String(e);
+    console.error("email send failed", error);
+    return { ok: false, route, error };
   }
 }
 
