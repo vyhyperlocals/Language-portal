@@ -1,4 +1,5 @@
 import { SubmitButton } from "./SubmitButton";
+import { ResourceUpload, UrlUpload } from "./UrlUpload";
 import type { Lesson } from "@/lib/types";
 
 export function LessonFields({ lesson }: { lesson?: Lesson }) {
@@ -25,18 +26,26 @@ export function LessonFields({ lesson }: { lesson?: Lesson }) {
         <label className="label">Content (Devanagari is supported). Use ## for headings, | tables |, &gt; for callouts and **bold**</label>
         <textarea name="content" rows={10} defaultValue={lesson?.content ?? ""} className="input hindi" />
       </div>
-      <div className="sm:col-span-2">
-        <label className="label">Video link (YouTube, Vimeo or an .mp4 file)</label>
-        <input name="video_url" type="url" defaultValue={lesson?.video_url ?? ""} className="input" placeholder="https://www.youtube.com/watch?v=…" />
-      </div>
+      <UrlUpload
+        className="sm:col-span-2"
+        name="video_url"
+        kind="video"
+        label="Video: paste a YouTube or Vimeo link, or upload an .mp4 (up to 50 MB)"
+        defaultValue={lesson?.video_url}
+        placeholder="https://www.youtube.com/watch?v=…"
+      />
       <div>
         <label className="label">Duration (minutes)</label>
         <input name="duration_min" type="number" min={0} defaultValue={lesson?.duration_min ?? ""} className="input" />
       </div>
-      <div className="sm:col-span-3">
-        <label className="label">Audio link (an .mp3 file or any audio URL, optional)</label>
-        <input name="audio_url" type="url" defaultValue={lesson?.audio_url ?? ""} className="input" placeholder="https://…/lesson.mp3" />
-      </div>
+      <UrlUpload
+        className="sm:col-span-3"
+        name="audio_url"
+        kind="audio"
+        label="Audio: paste a link, or upload an .mp3 or .m4a (up to 50 MB, optional)"
+        defaultValue={lesson?.audio_url}
+        placeholder="https://…/lesson.mp3"
+      />
       <div className="sm:col-span-3">
         <label className="label">Transcript (optional, shown under the lesson)</label>
         <textarea name="transcript" rows={4} defaultValue={lesson?.transcript ?? ""} className="input hindi" />
@@ -50,6 +59,7 @@ export function LessonFields({ lesson }: { lesson?: Lesson }) {
           className="input"
           placeholder="Vocabulary sheet (PDF) | https://…"
         />
+        <ResourceUpload textareaName="resources" />
       </div>
       <label className="flex items-center gap-2 text-sm text-stone-800 sm:col-span-3">
         <input type="checkbox" name="is_preview" defaultChecked={lesson?.is_preview} className="h-4 w-4 accent-orange-600" />

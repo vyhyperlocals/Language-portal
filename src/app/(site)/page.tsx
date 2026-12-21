@@ -12,6 +12,7 @@ import { Marquee } from "@/components/motion/Marquee";
 import { DevanagariField } from "@/components/canvas/DevanagariField";
 import { TraceBoard } from "@/components/canvas/TraceBoard";
 import { getCoreCourse } from "@/lib/courses";
+import { getHomeContent } from "@/lib/site-content";
 
 // Experts come from the database, so render on every request.
 export const dynamic = "force-dynamic";
@@ -27,13 +28,6 @@ const marqueeWords = [
   { hindi: "सम्मान", english: "respect" },
   { hindi: "मित्रता", english: "friendship" },
   { hindi: "शुभकामनाएँ", english: "best wishes" },
-];
-
-const heroPoints = [
-  "Personal attention, built around your goals",
-  "Structured, from basics to advanced",
-  "Practical conversation for real life and work",
-  "Cultural insight into India",
 ];
 
 const pillars: { icon: IconName; title: string; body: string }[] = [
@@ -128,47 +122,9 @@ const steps = [
   },
 ];
 
-const faqs = [
-  {
-    q: "Who will teach me?",
-    a: "An experienced academic: a Ph.D. and former Assistant Professor at the university level. The tutor's profile is on the Experts page, and your free demo class is with the tutor, who will recommend your level.",
-  },
-  {
-    q: "Is it personal tuition?",
-    a: "Personal attention is our focus. Lessons are planned around your goals and needs. Call us or send a message and we will discuss what suits you best.",
-  },
-  {
-    q: "Where do lessons take place?",
-    a: `Lessons are held live online, so you can learn from anywhere, with class links and recordings on your dashboard. We are based at ${site.address.line}. Call us to ask about other arrangements.`,
-  },
-  {
-    q: "Do you teach other languages?",
-    a: "No. We teach only Hindi, which lets us go deep on pronunciation, grammar, culture and how Hindi is really spoken.",
-  },
-  {
-    q: "Do I need to know the Devanagari script?",
-    a: "No. Beginner courses teach the script from the first lesson, and lessons show Roman transliteration alongside Devanagari so you can start speaking right away.",
-  },
-  {
-    q: "Which level should I choose?",
-    a: "Our courses follow levels A1 to B2. Book a free demo class and your tutor will recommend where to start.",
-  },
-  {
-    q: "What if I live in a different time zone?",
-    a: "Lesson times are displayed in your own time zone. Tell us where you are when you book a demo and we will find a time that works.",
-  },
-  {
-    q: "What if I miss a lesson?",
-    a: "The recording is added to your dashboard after the lesson, so you can catch up.",
-  },
-  {
-    q: "How do I pay?",
-    a: "Online payment is being added. Until then, call us or send a message and we will help you enrol.",
-  },
-];
-
 export default async function HomePage() {
-  const [experts, core] = await Promise.all([getPublishedExperts(3), getCoreCourse(site.coreCourseSlug)]);
+  const [experts, core, content] = await Promise.all([getPublishedExperts(3), getCoreCourse(site.coreCourseSlug), getHomeContent()]);
+  const { hero, faqs } = content;
   const stats =
     core && core.stats.lessons > 0
       ? [
@@ -194,36 +150,36 @@ export default async function HomePage() {
             <h1>
               <span className="anim-fade-up flex items-center gap-4 font-display text-lg font-semibold uppercase tracking-[0.5em] text-navy-900 sm:text-xl">
                 <span className="h-px w-10 bg-orange-400 sm:w-16" aria-hidden="true" />
-                Learn
+                {hero.eyebrow}
                 <span className="h-px w-10 bg-orange-400 sm:w-16" aria-hidden="true" />
               </span>
               <span className="gold-text gold-shimmer anim-fade-up mt-1 block font-display text-[5.5rem] font-black uppercase leading-[0.95] tracking-tight sm:text-[8rem] lg:text-[9.5rem]">
-                Hindi
+                {hero.word}
               </span>
               <span style={{ "--d": "0.3s" } as React.CSSProperties} className="anim-fade-up mt-2 block font-display text-lg font-bold uppercase tracking-[0.14em] text-navy-900 sm:text-2xl">
-                from an experienced academic
+                {hero.subtitle}
               </span>
             </h1>
 
             <p style={{ "--d": "0.45s" } as React.CSSProperties} className="anim-fade-up gold-ribbon mt-6 inline-block rounded-xl px-6 py-3 text-center font-display text-lg font-semibold text-navy-900 sm:px-10 sm:text-xl">
-              Ph.D. &amp; Former Assistant Professor
-              <span className="block">at the University Level</span>
+              {hero.ribbonLine1}
+              <span className="block">{hero.ribbonLine2}</span>
             </p>
 
             <div style={{ "--d": "0.6s" } as React.CSSProperties} className="anim-fade-up mt-5 max-w-xl rounded-3xl bg-navy-900 px-6 py-4 text-center text-white ring-2 ring-orange-400/70">
               <p className="font-display text-sm font-bold uppercase tracking-[0.12em] sm:text-lg">
-                Specially for embassies, diplomats &amp; business leaders
+                {hero.pillTitle}
               </p>
               <p className="mt-1 flex items-center justify-center gap-3 text-xs font-medium uppercase tracking-[0.3em] text-orange-300">
                 <span className="h-px w-8 bg-orange-400/70" aria-hidden="true" />
-                Personal tuition
+                {hero.pillSub}
                 <span className="h-px w-8 bg-orange-400/70" aria-hidden="true" />
               </p>
             </div>
 
             <div style={{ "--d": "0.75s" } as React.CSSProperties} className="anim-fade-up mt-8 flex flex-wrap gap-3">
               <Link href="/demo" className="btn-primary px-6 py-3 text-base">
-                Book a free demo class
+                {hero.primaryCta}
               </Link>
               <a href={site.phone.href} className="btn-gold px-6 py-3 text-base">
                 <Icon name="phone" className="h-4 w-4" />
@@ -235,11 +191,9 @@ export default async function HomePage() {
           <TiltCard className="anim-fade-in">
           <div className="anim-float relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-800 to-navy-950 p-8 text-white shadow-xl ring-2 ring-orange-400/60">
             <p className="font-display text-2xl font-medium italic leading-snug text-orange-100 sm:text-3xl">
-              Authentic Learning.
-              <br />
-              Deep Understanding.
-              <br />
-              Real Communication.
+              {hero.quote.map((line, i) => (
+                <span key={i} className="block">{line}</span>
+              ))}
             </p>
             <div className="my-5 flex items-center gap-3" aria-hidden="true">
               <span className="h-px flex-1 bg-orange-400/60" />
@@ -248,13 +202,13 @@ export default async function HomePage() {
             </div>
             <BookStack className="mx-auto w-full max-w-sm" />
             <p className="mt-3 text-center font-display text-sm italic text-orange-200">
-              Learn Hindi&hellip; open doors to a richer world.
+              {hero.cardCaption}
             </p>
           </div>
           </TiltCard>
         </div>
         <ul style={{ "--d": "0.9s" } as React.CSSProperties} className="anim-fade-up relative mx-auto grid max-w-6xl gap-x-6 gap-y-2 px-4 pb-10 text-sm text-stone-700 sm:grid-cols-2 lg:grid-cols-4">
-          {heroPoints.map((p) => (
+          {hero.points.map((p) => (
             <li key={p} className="flex items-start gap-2">
               <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" />
               {p}

@@ -1,3 +1,4 @@
+import { UrlUpload } from "@/components/UrlUpload";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -71,8 +72,7 @@ export default async function EditExpertPage({
           <input id="experience_years" name="experience_years" type="number" min={0} max={80} defaultValue={expert.experience_years ?? ""} className="input" />
         </div>
         <div>
-          <label htmlFor="photo_url" className="label">Photo link (https://…)</label>
-          <input id="photo_url" name="photo_url" type="url" defaultValue={expert.photo_url ?? ""} className="input" />
+          <UrlUpload name="photo_url" kind="image" label="Photo: paste a link, or upload a picture" defaultValue={expert.photo_url} />
         </div>
         <div>
           <label htmlFor="profile_id" className="label">Linked tutor account (optional)</label>

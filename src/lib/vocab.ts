@@ -1,3 +1,5 @@
+import { toCsv } from "./csv";
+
 export interface VocabItem {
   hindi: string;
   roman: string;
@@ -45,16 +47,9 @@ export function parseVocab(markdown: string | null | undefined): VocabItem[] {
   return out;
 }
 
-const csvCell = (v: string) => {
-  // Neutralise spreadsheet formulas, then quote.
-  const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
-  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-};
-
-/** Plain CSV with a header row, opens in Excel and Google Sheets. A byte-order mark keeps Devanagari intact. */
+/** Plain CSV with a header row, opens in Excel and Google Sheets. */
 export function vocabToCsv(items: VocabItem[]): string {
-  const rows = [["Hindi", "Pronunciation", "Meaning"], ...items.map((v) => [v.hindi, v.roman, v.english])];
-  return "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  return toCsv([["Hindi", "Pronunciation", "Meaning"], ...items.map((v) => [v.hindi, v.roman, v.english])]);
 }
 
 /**

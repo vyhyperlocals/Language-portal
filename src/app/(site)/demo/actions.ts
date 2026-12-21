@@ -9,6 +9,11 @@ export interface LeadState {
   message: string;
 }
 
+// Where the visitor came from: short, plain text only (a path or a host name), never anything long or odd.
+const pathOnly = (v: string | null) => (v && /^\/[\w\-./]{0,150}$/.test(v) ? v : null);
+const hostOnly = (v: string | null) => (v && /^[a-z0-9.-]{1,120}$/i.test(v) ? v.toLowerCase() : null);
+const tag = (v: string | null) => (v && /^[\w\-. +]{1,100}$/.test(v) ? v : null);
+
 export async function submitLead(_prev: LeadState, formData: FormData): Promise<LeadState> {
   // Honeypot: real people never fill this hidden field.
   if (str(formData, "website") !== "") return { ok: true, message: "Thank you! We will be in touch soon." };
@@ -33,6 +38,12 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
       country: optional(formData, "country"),
       interest: optional(formData, "interest"),
       message: optional(formData, "message"),
+      source_page: pathOnly(optional(formData, "source_page")),
+      landing_page: pathOnly(optional(formData, "landing_page")),
+      referrer: hostOnly(optional(formData, "referrer")),
+      utm_source: tag(optional(formData, "utm_source")),
+      utm_medium: tag(optional(formData, "utm_medium")),
+      utm_campaign: tag(optional(formData, "utm_campaign")),
     });
 
   if (error) return { ok: false, message: "Sorry, something went wrong. Please try again." };
