@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
 import { intOr, optional, parseResources, safeUrl, str } from "@/lib/format";
 import { LEVELS, SEGMENTS } from "@/config/site";
+import { STAGES } from "@/config/leads";
 
 const optInt = (fd: FormData, key: string): number | null => {
   const v = str(fd, key);
@@ -369,12 +370,112 @@ export async function setEnrollmentStatus(formData: FormData) {
 export async function setLeadStatus(formData: FormData) {
   await requireRole(["admin"]);
   const status = str(formData, "status");
+  const id = str(formData, "id");
+  const next = str(formData, "next");
+  const back = /^\/admin\/leads/.test(next) && !next.includes("//") ? next : "/admin/leads";
+  if (!STAGES.some((s) => s.value === status)) go(back.split("?")[0], "error", "Unknown stage");
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("leads")
-    .update({ status: ["new", "contacted", "converted", "closed"].includes(status) ? status : "new" })
-    .eq("id", str(formData, "id"));
-  if (error) go("/admin/leads", "error", error.message);
-  revalidatePath("/admin/leads");
-  go("/admin/leads", "ok", "Lead updated");
+  const { error } = await supabase.from("leads").update({ status }).eq("id", id);
+  if (error) go(back.split("?")[0], "error", error.message);
+  revalidatePath("/admin/leads", "layout");
+  redirect(back.includes("?") ? back : `${back}?ok=${encodeURIComponent("Moved")}`);
+}
+
+export async function saveLeadFollowUp(formData: FormData) {
+  await requireRole(["admin"]);
+  const id = str(formData, "id");
+  const raw = str(formData, "follow_up_on");
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : null;
+  const supabase = await createClient();
+  const { error } = await supabase.from("leads").update({ follow_up_on: date }).eq("id", id);
+  if (error) go(`/admin/leads/${id}`, "error", error.message);
+  revalidatePath("/admin/leads", "layout");
+  go(`/admin/leads/${id}`, "ok", date ? "Follow-up date saved" : "Follow-up date cleared");
+}
+
+export async function addLeadNote(formData: FormData) {
+  const admin = await requireRole(["admin"]);
+  const id = str(formData, "id");
+  const body = str(formData, "body").slice(0, 2000);
+  if (!body) go(`/admin/leads/${id}`, "error", "Write a note first");
+  const supabase = await createClient();
+  const { error } = await supabase.from("lead_notes").insert({ lead_id: id, author_id: admin.id, author_name: admin.full_name ?? admin.email, body });
+  if (error) go(`/admin/leads/${id}`, "error", "The note could not be saved");
+  revalidatePath(`/admin/leads/${id}`);
+  go(`/admin/leads/${id}`, "ok", "Note added");
+}
+
+export async function deleteLeadNote(formData: FormData) {
+  await requireRole(["admin"]);
+  const id = str(formData, "lead_id");
+  const supabase = await createClient();
+  await supabase.from("lead_notes").delete().eq("id", str(formData, "id"));
+  revalidatePath(`/admin/leads/${id}`);
+  go(`/admin/leads/${id}`, "ok", "Note deleted");
+}
+
+// ---------- site text ----------
+const lines = (v: string, n: number, max: number) =>
+  v.split(/\r?\n/).map((x) => x.trim().slice(0, max)).filter(Boolean).slice(0, n);
+
+export async function saveHomeContent(formData: FormData) {
+  const admin = await requireRole(["admin"]);
+  const f = (k: string, max: number) => str(formData, k).slice(0, max);
+  const hero = {
+    eyebrow: f("eyebrow", 40),
+    word: f("word", 24),
+    subtitle: f("subtitle", 80),
+    ribbonLine1: f("ribbonLine1", 80),
+    ribbonLine2: f("ribbonLine2", 80),
+    pillTitle: f("pillTitle", 120),
+    pillSub: f("pillSub", 60),
+    primaryCta: f("primaryCta", 60),
+    points: lines(str(formData, "points"), 4, 100),
+    quote: lines(str(formData, "quote"), 3, 60),
+    cardCaption: f("cardCaption", 120),
+  };
+  let faqs: { q: string; a: string }[] = [];
+  try {
+    const parsed = JSON.parse(str(formData, "faqs") || "[]");
+    if (Array.isArray(parsed)) {
+      faqs = parsed
+        .filter((x) => x && typeof x.q === "string" && typeof x.a === "string" && x.q.trim() && x.a.trim())
+        .map((x) => ({ q: x.q.trim().slice(0, 200), a: x.a.trim().slice(0, 2000) }))
+        .slice(0, 30);
+    }
+  } catch {
+    go("/admin/content", "error", "The FAQ list could not be read. Please try again.");
+  }
+  if (faqs.length === 0) go("/admin/content", "error", "Keep at least one question, or use Reset to restore the built-in FAQ");
+  const supabase = await createClient();
+  const { error } = await supabase.from("site_content").upsert(
+    [
+      { key: "hero", value: hero, updated_by: admin.id, updated_at: new Date().toISOString() },
+      { key: "faqs", value: faqs, updated_by: admin.id, updated_at: new Date().toISOString() },
+    ],
+    { onConflict: "key" },
+  );
+  if (error) go("/admin/content", "error", "Could not save. Please try again.");
+  revalidatePath("/");
+  go("/admin/content", "ok", "Saved. The home page now shows your text.");
+}
+
+export async function resetHomeContent() {
+  await requireRole(["admin"]);
+  const supabase = await createClient();
+  await supabase.from("site_content").delete().in("key", ["hero", "faqs"]);
+  revalidatePath("/");
+  go("/admin/content", "ok", "Restored the built-in home page text");
+}
+
+// ---------- media ----------
+export async function deleteMedia(formData: FormData) {
+  await requireRole(["admin"]);
+  const path = str(formData, "path");
+  if (!path || path.includes("..")) go("/admin/media", "error", "Invalid file");
+  const supabase = await createClient();
+  const { error } = await supabase.storage.from("course-media").remove([path]);
+  if (error) go("/admin/media", "error", "Could not delete the file");
+  revalidatePath("/admin/media");
+  go("/admin/media", "ok", "File deleted. Lessons that still link to it will show a broken file.");
 }

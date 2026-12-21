@@ -42,6 +42,12 @@ export default function PrivacyPage() {
                 are interested in and any message you write.
               </p>
               <p>
+                <strong>Which page you came from:</strong> when you send the demo form we also save the page of this
+                website you were on just before, the first page you saw, the website that linked to us and any campaign
+                tag in the link. We use this only to learn which pages bring people to us. It is remembered in your
+                browser until you send the form and you can clear it any time by clearing site data.
+              </p>
+              <p>
                 <strong>When you sign in with Google:</strong> your name, email address and profile picture from your
                 Google account. We never see your Google password, and we do not access any other Google data such as
                 your Gmail, Drive or Calendar.
@@ -49,6 +55,12 @@ export default function PrivacyPage() {
               <p>
                 <strong>When you learn with us:</strong> the courses and cohorts you join, lessons you complete, and any
                 profile details you choose to add, such as your time zone, goal and level.
+              </p>
+              <p>
+                <strong>Recordings, notes and messages:</strong> speaking recordings you send to your tutor, private
+                lesson notes and messages in your lesson chats. Recordings are stored privately and can be heard only by
+                you, the tutors who teach your course and site administrators. We email you when your tutor replies
+                unless you switch this off in your profile.
               </p>
               <p>
                 <strong>Technical data:</strong> like most websites, our hosting provider processes your IP address and

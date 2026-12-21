@@ -126,7 +126,22 @@ export interface Lead {
   country: string | null;
   interest: string | null;
   message: string | null;
-  status: "new" | "contacted" | "converted" | "closed";
+  status: "new" | "contacted" | "demo_booked" | "demo_done" | "converted" | "closed";
+  follow_up_on: string | null;
+  source_page: string | null;
+  landing_page: string | null;
+  referrer: string | null;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  created_at: string;
+}
+
+export interface LeadNote {
+  id: string;
+  lead_id: string;
+  author_name: string | null;
+  body: string;
   created_at: string;
 }
 

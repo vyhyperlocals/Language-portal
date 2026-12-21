@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { submitLead, type LeadState } from "@/app/(site)/demo/actions";
 import { SubmitButton } from "./SubmitButton";
 import { SEGMENTS } from "@/config/site";
@@ -10,6 +10,28 @@ const initial: LeadState = { ok: false, message: "" };
 
 export function DemoForm({ interest, kind = "demo", segment }: { interest?: string; kind?: "demo" | "enroll"; segment?: string }) {
   const [state, action] = useActionState(submitLead, initial);
+  const form = useRef<HTMLFormElement | null>(null);
+
+  // Fill the hidden "where did you come from" fields from this browser's own memory.
+  useEffect(() => {
+    const f = form.current;
+    if (!f) return;
+    try {
+      const first = JSON.parse(window.localStorage.getItem("hu_first") ?? "{}") as Record<string, string>;
+      const set = (name: string, v: string | undefined) => {
+        const el = f.elements.namedItem(name) as HTMLInputElement | null;
+        if (el && v) el.value = v;
+      };
+      set("source_page", window.sessionStorage.getItem("hu_last") ?? "");
+      set("landing_page", first.landing);
+      set("referrer", first.referrer);
+      set("utm_source", first.utm_source);
+      set("utm_medium", first.utm_medium);
+      set("utm_campaign", first.utm_campaign);
+    } catch {
+      /* storage blocked */
+    }
+  }, [state]);
 
   if (state.ok) {
     return (
@@ -20,8 +42,11 @@ export function DemoForm({ interest, kind = "demo", segment }: { interest?: stri
   }
 
   return (
-    <form action={action} className="card space-y-4">
+    <form ref={form} action={action} className="card space-y-4">
       <input type="hidden" name="kind" value={kind} />
+      {["source_page", "landing_page", "referrer", "utm_source", "utm_medium", "utm_campaign"].map((n) => (
+        <input key={n} type="hidden" name={n} />
+      ))}
       {state.message && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200">
           {state.message}

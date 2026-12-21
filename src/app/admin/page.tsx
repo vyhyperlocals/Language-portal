@@ -44,6 +44,7 @@ export default async function AdminOverview() {
           <li>Create a course, add lessons and publish it.</li>
           <li>Create a cohort for the course and assign the tutor.</li>
           <li>Enroll learners into the cohort. The tutor then schedules live classes.</li>
+          <li>Work new enquiries under Leads, move them along the pipeline and add notes. Home page text and the media library have their own pages.</li>
         </ol>
       </section>
     </div>
