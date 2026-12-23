@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LEVEL_LABELS, LEVEL_PATH, site } from "@/config/site";
 import { getPublishedExperts } from "@/lib/experts";
 import { ExpertCard } from "@/components/ExpertCard";
+import { FeaturedExpert } from "@/components/FeaturedExpert";
 import { BookStack, Skyline } from "@/components/HeroArt";
 import { Icon, type IconName } from "@/components/Icon";
 import { Reveal } from "@/components/motion/Reveal";
@@ -349,17 +350,25 @@ export default async function HomePage() {
               <h2 className="section-title mt-2">{experts.length === 1 ? "Meet your tutor" : "Meet your Hindi experts"}</h2>
               <p className="section-lead">Know who you are learning from before you book.</p>
             </div>
-            <Link href="/experts" className="inline-flex items-center gap-1.5 font-semibold text-orange-700 hover:underline">
-              {experts.length === 1 ? "Full profile" : "All experts"} <Icon name="arrow" className="h-4 w-4" />
-            </Link>
+            {experts.length > 1 && (
+              <Link href="/experts" className="inline-flex items-center gap-1.5 font-semibold text-orange-700 hover:underline">
+                All experts <Icon name="arrow" className="h-4 w-4" />
+              </Link>
+            )}
           </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {experts.map((e, i) => (
-              <Reveal key={e.id} delay={i * 90} className="h-full">
-                <ExpertCard expert={e} />
-              </Reveal>
-            ))}
-          </div>
+          {experts.length === 1 ? (
+            <Reveal className="mt-8">
+              <FeaturedExpert expert={experts[0]} />
+            </Reveal>
+          ) : (
+            <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {experts.map((e, i) => (
+                <Reveal key={e.id} delay={i * 90} className="h-full">
+                  <ExpertCard expert={e} />
+                </Reveal>
+              ))}
+            </div>
+          )}
         </section>
       )}
 
