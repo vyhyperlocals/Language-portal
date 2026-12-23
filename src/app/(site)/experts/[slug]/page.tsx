@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createPublicClient } from "@/lib/supabase/server";
 import { getExpertBySlug } from "@/lib/experts";
+import { shortName } from "@/lib/expert-name";
 import { formatDate } from "@/lib/format";
 import { LEVEL_LABELS } from "@/config/site";
 import { ExpertAvatar } from "@/components/ExpertAvatar";
@@ -48,7 +49,7 @@ export default async function ExpertPage({ params }: { params: Promise<{ slug: s
   const expert = await getExpertBySlug(slug);
   if (!expert) notFound();
   const cohorts = await getOpenCohorts(expert.profile_id);
-  const firstName = expert.full_name.replace(/^(dr|prof|mr|mrs|ms)\.?\s+/i, "").split(/\s+/)[0];
+  const name = shortName(expert.full_name);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -73,7 +74,7 @@ export default async function ExpertPage({ params }: { params: Promise<{ slug: s
             href={`/demo?expert=${encodeURIComponent(expert.full_name)}`}
             className="btn-primary mt-5 lg:hidden"
           >
-            Book a free demo with {firstName}
+            Book a free demo with {name}
           </Link>
         </div>
       </div>
@@ -82,7 +83,7 @@ export default async function ExpertPage({ params }: { params: Promise<{ slug: s
         <div className="space-y-10">
           {expert.bio && (
             <section>
-              <h2 className="font-display text-2xl font-bold text-navy-900">About {firstName}</h2>
+              <h2 className="font-display text-2xl font-bold text-navy-900">About {name}</h2>
               <p className="mt-3 whitespace-pre-line leading-relaxed text-stone-700">{expert.bio}</p>
             </section>
           )}
@@ -103,7 +104,7 @@ export default async function ExpertPage({ params }: { params: Promise<{ slug: s
           )}
           {expert.specialties.length > 0 && (
             <section>
-              <h2 className="font-display text-2xl font-bold text-navy-900">Teaches best</h2>
+              <h2 className="font-display text-2xl font-bold text-navy-900">Areas of expertise</h2>
               <div className="mt-4 flex flex-wrap gap-2">
                 {expert.specialties.map((s) => (
                   <span key={s} className="badge">{s}</span>
@@ -115,7 +116,7 @@ export default async function ExpertPage({ params }: { params: Promise<{ slug: s
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <div className="card">
-            <h2 className="text-lg font-semibold text-stone-900">Learn with {firstName}</h2>
+            <h2 className="text-lg font-semibold text-stone-900">Learn with {name}</h2>
             <p className="mt-1 text-sm text-stone-600">
               Book a free demo class, try a live session and get a level recommendation.
             </p>
