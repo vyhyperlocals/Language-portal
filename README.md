@@ -70,6 +70,9 @@ After that, make tutors from **Admin > Users and roles** (they must sign in with
 2. Cloudflare dashboard > Workers & Pages > Create > Import a repository.
    - Build command: `npx opennextjs-cloudflare build`
    - Deploy command: `npx wrangler deploy`
+   - Branch (preview) builds have their own settings. Build command: `npx opennextjs-cloudflare build`, deploy command:
+     `npx wrangler preview`. With `npm run build` the deploy fails because `.open-next/worker.js` is never produced.
+     Previews have no build variables, so they run without a Supabase connection.
    - **Build variables** (not only runtime): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`.
      `NEXT_PUBLIC_*` values are inlined at build time.
    The Worker name in `wrangler.jsonc` (`language-portal`) must match the Worker's name in Cloudflare, or the deploy fails.

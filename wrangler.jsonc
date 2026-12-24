@@ -11,6 +11,11 @@
   // Transactional email through Cloudflare Email Service. Sending domain: mail.hindiuniverse.live.
   // Until the account is on the Workers Paid plan it can only reach verified destination addresses.
   "send_email": [{ "name": "EMAIL" }],
+  // Branch and pull request builds deploy with `wrangler preview`, which needs the email
+  // binding repeated here (Worker Previews do not inherit it from the top level).
+  "previews": {
+    "send_email": [{ "name": "EMAIL" }]
+  },
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
